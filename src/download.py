@@ -7,6 +7,7 @@ from roboflow import Roboflow
 # folder name -> (workspace, project, version)
 SOURCES = {
     "pwals": ("wilson-nguyen", "bouldering-holds-9wavr-b4njw", 1),
+    "korean": ("wilson-nguyen", "climb-ddaij-74jvt", 1),
 }
 
 RAW_DIR = Path("data/raw")
