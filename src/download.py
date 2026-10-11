@@ -8,6 +8,7 @@ from roboflow import Roboflow
 SOURCES = {
     "pwals": ("wilson-nguyen", "bouldering-holds-9wavr-b4njw", 1),
     "korean": ("wilson-nguyen", "climb-ddaij-74jvt", 1),
+    "spraywall": ("wilson-nguyen", "spraywall-y1fye-ncnio", 2),
 }
 
 RAW_DIR = Path("data/raw")
