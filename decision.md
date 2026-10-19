@@ -79,3 +79,11 @@ Validation for tuning comes from a grouped split of the training pool.
 - **Go:** plausible betas on most easy routes (V0 to V2). **No-go:** cannot, with a written explanation of why.
 **Why:** Decoupling means it cannot block v1. Writing go/no-go criteria before starting keeps it a spike rather than an open-ended detour. Data it needs (scale reference, wall angle, route info, climb videos) is captured during v1 gym photo sessions because it cannot be added afterwards.
 **Revisit if:**
+
+## D008: Visual audit of all images from datasets
+**Date:** 2026-10-19
+**Context:** Checked 20 random images per source with masks drawn on (`src/visualise.py`, seed 0).
+**Findings:** Alright pretty decent. Only concern I saw was like overlapping items, such as holds on ontop of volume. 
+Should the colour of the hold be the same as volume? No right. For training it should be okay though because alot of these are good.
+**Decision:** Keep all sources. No relabelling needed.
+**Revisit if:** the model systematically misses holds mounted on volumes. Then check whether those holds are missing labels in training data.
