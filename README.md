@@ -33,3 +33,22 @@ Platform : Web-app first or native mobile application. Probably would go with we
 
 
 This README will grow section by section as each part of the project is built — data collection, model architecture, training, serving, and the user study — with the reasoning for each decision documented alongside it.
+
+
+# Repo layout
+
+```
+CLAUDE.md        shared rules for every session
+decision.md      decision log (D001 onwards)
+MODEL_SPEC.md    ML/app contract: model inputs, outputs, file format
+ml/              ML workstream: dataset scripts, training, evaluation, export
+  CLAUDE.md      ML workstream rules
+  splits/        locked split manifests
+  experiments/   experiment outputs
+app/             Expo + React Native + TypeScript app
+  CLAUDE.md      app workstream rules
+  DESIGN.md      design direction
+  references/    design references
+backend/         backend schema and migrations (Supabase planned)
+data/            datasets (git-ignored)
+```

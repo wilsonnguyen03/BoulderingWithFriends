@@ -2,7 +2,7 @@
 Draw labelled segmentation masks on randomly chosen images from chosen source and is indifferent to folder [train,test,valid].
 Chosen n images from chosen dataset will be saved to an audit folder for visual inspection.
 
-Usage: python src/visualise.py data/raw/cruming [n_images]
+Usage: python ml/visualize.py data/raw/cruming [n_images]
 """
 
 import random
