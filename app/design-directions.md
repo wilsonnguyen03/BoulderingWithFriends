@@ -1,0 +1,198 @@
+# BouldR design directions
+
+**Status:** Squeeze is chosen and built as clickable screens in `app/src`. Fresh Ink and Noodle are kept here as documented alternatives and are not built.
+
+Each direction starts from a different idea of **what a logged climb is**:
+
+| | Squeeze | Fresh Ink | Noodle |
+|---|---|---|---|
+| A climb is | a hold you keep | a poster you print | a line you draw |
+| Built from | tactile objects | type and ink | a character |
+| Attempts appear as | chalk left on the hold | echoes of the print | falls in the line |
+| A flash looks like | a spotless hold | a perfect print | one unbroken line |
+| Your profile is | a wall you fill | a street of posters | a route you climb |
+| Colour comes from | the whole screen | two overlapping inks | holds only, on a plain page |
+| Energy | chunky, physical | loud, graphic | silly, warm |
+
+## Shared by all three
+
+- **Same flow, same placeholder climbs**, so you are comparing design and not content. Grade, colour, result and attempts first, with photo and caption optional. Each gym has its own grades.
+- **Three results:** sent, flashed, or still projecting. One attempt plus a send is a flash automatically. A project is a normal thing to post, and falls are never shown as failure.
+- **Route colours always carry their name.** "Blue" is written on the chip, not only shown.
+- **Haptics:** a light tick when a value changes, one thud when the post lands. Never the only feedback.
+- **Reduce motion:** the celebration becomes a short fade to its finished state. The copy and the send/flash difference stay.
+- **Photos are drawn placeholders** in Phase 1, since there is no camera work yet.
+
+---
+
+## 1. Squeeze (chosen)
+
+**Concept:** every climb you log becomes a chunky hold, and you bolt it onto a wall that is yours.
+
+The grade *is* the shape. V0 is a fat, friendly jug. As the grade rises the hold gets smaller, thinner and meaner, until V10 is a nasty little crimp. You set the grade by squeezing the hold between your fingers or dragging up and down beside it.
+
+```
+ Composer                   Profile
++--------------------+    +--------------------+
+| [ photo          ] |    | Mika        47     |
+|                    |    |             holds  |
+|      ######        |    |  .  ##  .  .  #  . |
+|    ##########      |    |  ###  .  #  .  .   |
+|    ###  V4  ##     |    |  .  .  ###  .  ##  |
+|      #######       |    |  ##  .  .  #  .  . |
+|   squeeze to grade |    |  .  #  .  ###  .   |
+| o o o (Blue) o o o |    |  your wall, drag   |
+| [ Bolt it on     ] |    |  to look around    |
++--------------------+    +--------------------+
+```
+
+**Typography**
+- Display: **Bagel Fat One**. Swollen and soft, it looks like it was moulded from the same resin as the holds. Grades sit inside the hold like a cast-in logo.
+- Body: **Figtree**. Clean, with round shapes that suit the display face.
+
+**Colour**
+- The chosen route colour floods the composer, in a pale tint with the hold at full strength. Pick yellow and the room turns yellow.
+- Everywhere else is a calm painted gym panel with a faint grid of bolt holes.
+- Light: panel `#DCE4E8`, raised panel `#F3F7F8`, ink `#1D2B36`. Dark: panel `#1B2A33`, raised `#263944`, ink `#EAF1F3`.
+- Holds: red `#E5383B`, orange `#F9812A`, yellow `#FFC928`, green `#2FA84F`, blue `#2176E8`, pink `#F565A6`, plus black, white and others.
+
+**Motion style:** things have weight. Holds squash under a thumb and spring back. Opening a climb grows its hold from the wall into the detail screen.
+
+**The "post a climb" moment**
+- **Sent:** the hold flies to your wall, spins a quarter turn as the bolt tightens, and thuds in. Chalk puffs out and nearby holds rattle. It keeps chalk smudges: the more attempts, the chalkier.
+- **Flashed:** the hold slams in spotless and glossy. The shock rolls across the wall and every hold jumps in a wave. "Not a speck of chalk on it."
+- **Nugget:** "Third V4 this month. They're getting smaller."
+
+**Profile with progress:** the wall is the chart. Each band of wall is a month, so you can see holds shrinking as you improve. Tapping a grade makes matching holds pop forward.
+
+**What makes it original:** the grade is something you feel and shape instead of a number in a picker. Progress is visible without a graph.
+
+**Main risk:** chunky 3D shapes can look like a kids' game. Matte surfaces, few highlights and quiet surroundings keep it grown up.
+
+---
+
+## 2. Fresh Ink (alternative, not built)
+
+**Concept:** every climb gets its own gig poster, printed the moment you post it.
+
+You don't fill in a form. You edit the poster itself: tap the giant grade to change it, swipe to change ink, and type your caption as the headline. The finished post is already a share card.
+
+```
+ Composer                   Profile
++--------------------+    +--------------------+
+|+------------------+|    | MIKA               |
+||  V4V4            ||    | +------+ +---+     |
+||   V4             ||    | | V4   | |V2 |     |
+||  [photo, 2 inks] ||    | |      | +---+     |
+||                  ||    | |      | +---+     |
+|| HEEL HOOK OR     ||    | +------+ |V5 |     |
+|| GO HOME          ||    | +---+ +--+   |     |
+|| Urban Climb, Sat ||    | |V3 | |  +---+     |
+|+------------------+|    | October: 14 prints |
+| ink o o o   Print  |    | mostly blue        |
++--------------------+    +--------------------+
+```
+
+**Typography**
+- Display: **Bowlby One**. Wide, heavy and based on old printed poster lettering. Used enormous, often cropped by the poster's edge.
+- Body: **Familjen Grotesk**. Plain enough to read small, with slightly odd details.
+
+**Colour**
+- Strict rule: each poster uses **two inks only**, the route colour plus a deep blue. Where they overlap they make a third, darker colour.
+- The app around the posters is almost colourless, so the posters do all the shouting.
+- Light: wall `#E3E8E4`, poster stock `#F7F9F6`, blue ink `#1C2270`. Dark: wall `#151A45`, stock `#222861`, pale ink `#E6EAF8`.
+- Route inks: red `#F0433A`, orange `#FF8A1F`, yellow `#FFD21F`, green `#00A36C`, blue `#2C7BE5`, pink `#FF5C9E`.
+- One special ink, fluorescent coral `#FF4B5C` with a halftone burst, is reserved for flashes and personal bests. It always comes with the word "Flash" or "New best".
+
+**Motion style:** flat and snappy, like paper. Sheets slide, flip and stick. Ink lands in layers. Opening a climb pulls its poster off the wall to full screen.
+
+**The "post a climb" moment**
+- **Sent:** the press rolls down the screen and lays the route ink, then the blue, with a tick for each pass and a thud as the sheet drops. Each attempt leaves a slightly offset echo of the grade, so a ten-try battle looks gloriously messy. The poster is then slapped onto your wall.
+- **Flashed:** one pass, perfectly aligned. The special ink bursts behind the grade, then copies shoot out and paste themselves across the whole screen. "First try. Print a thousand."
+- **Nugget:** pasted across the corner like a sticker: "New highest grade".
+
+**Profile with progress:** a wall of overlapping posters, with harder climbs printed larger. Each month ends in a summary poster built from your real numbers, which leads naturally to Wrapped-style recaps.
+
+**What makes it original:** the composer and the result are the same object, and the attempts design the artwork. No two climbs print alike.
+
+**Main risk:** loud type can tire the eye in a long feed. Plain surroundings and one poster at a time in the feed control that.
+
+---
+
+## 3. Noodle (alternative, not built)
+
+**Concept:** a very long-armed climber called Noodle climbs through the app with you, drawing your story in a single line.
+
+Going up is progress everywhere. The composer is a small route: start at the bottom with the photo, then reach up through grade, colour and attempts to "Top out". Noodle's arm stretches to each step as you finish it.
+
+```
+ Composer                   Profile
++--------------------+    +--------------------+
+|     ( Top out )    |    |   you are here     |
+|          |         |    |      \o/   V5      |
+|   (tries: 4)       |    |       |            |
+|         \          |    |    ___/   V4 sent  |
+|       (Blue)       |    |   (                |
+|        /           |    |    \_/\_  V4       |
+|    (V4)            |    |         )  4 tries |
+|      \             |    |    ____/           |
+|       o            |    |   (     V3 flashed |
+|  [ photo      ]    |    |    \  scroll up    |
++--------------------+    +--------------------+
+```
+
+**Typography**
+- Display: **Darumadrop One**. Rounded and slightly wonky, with strokes like Noodle's limbs, so words and drawing look made by the same pen.
+- Body: **Atkinson Hyperlegible**. Designed for low-vision readers; it steadies the wobbly display face.
+
+**Colour**
+- The quietest of the three: a plain page, one thick line, and colour **only** on holds. When something is coloured, it is a climb.
+- Light: chalk white `#FAFCFB`, line `#22302C`, soft mat `#E4EDE9`. Dark is a chalkboard: board `#17352E`, line `#F1F6F3`, mat `#21463D`.
+- Holds: red `#E8453C`, orange `#F58A2E`, yellow `#F7C62F`, green `#3BA55D`, blue `#3A7FE0`, pink `#EE6FA8`. Flat fill with a thick outline.
+
+**Motion style:** stretchy. Limbs reach, overshoot a little and settle. The line connects screens: open a climb and the line pulls you into it. Noodle stays still while you read or type.
+
+**The "post a climb" moment**
+- **Sent:** Noodle climbs your route, replaying your attempts as quick comic falls, each one a loop in the line (long battles are shortened). Then a slap on the top hold, a thud, a chalk puff and a happy dangle.
+- **Flashed:** no falls. Noodle goes up in one continuous swoop, shoots past the top, and the line keeps going to write "flash" across the screen. "One line. No notes."
+- **Nugget:** Noodle holds it up on a sign: "Your third V4 this month".
+
+**Profile with progress:** one long line you scroll *up*, from your first climb to today. Loops show battles and clean strokes show flashes. A compact summary of top grade, sends and flashes stays pinned.
+
+**What makes it original:** attempts become a doodle that is unique to each climb, and the app has a character to love. Its feed reactions could be Noodle gestures.
+
+**Main risk:** a mascot can become annoying, and bottom-up screens are unfamiliar. Noodle only performs at celebrations, every step can be tapped in any order, and each has a plain label. This direction also needs the most drawing work.
+
+---
+
+## My recommendation
+
+**Squeeze.** It comes most directly from climbing, makes logging fun in itself, and fits the later feature where users tap real holds on a photographed wall.
+
+Choose **Fresh Ink** if sharing matters most, or **Noodle** if you want the most distinctive personality. One idea could move across without muddying Squeeze: Fresh Ink's share poster.
+
+## Squeeze as built
+
+**Fast logging.** Open, tap a grade, tap the result, tap "Bolt it on". The screen starts from your last climb at that gym. Squeezing or dragging the hold is the playful way to do the same thing as tapping a grade. Photo and caption can be ignored.
+
+**Celebrations that stay short.** The first two of each result play in full, then a quick version takes over. A new highest grade always plays in full. Tapping anywhere skips to the end, the buttons work from the first frame, and "Play it again" replays the full version.
+
+| | Full | Quick |
+|---|---|---|
+| Sent | 1.3 s | 0.7 s |
+| Flashed | 1.6 s | 0.8 s |
+| Projecting | 1.5 s | 0.7 s |
+
+### Grades belong to the gym
+
+Each gym has its own ordered list of grades, easiest first. A grade is a name with an optional colour, so one system covers colour circuits, V grades, numbers, or a mix such as "Pink" followed by "Comp".
+
+- **Hold shape follows position in the list.** A gym's easiest grade is a jug and its hardest is a crimp, however many grades it has.
+- **Two kinds of colour gym.** If the holds match the grade colour, picking the grade is enough. If the gym tags grades separately, the hold colour is asked for too.
+- **No comparing across gyms.** Blue at one gym is not blue at another, so "hardest" and "new best" are per gym and nothing is converted to V grades.
+- **Old climbs keep the grade they were logged with**, even if the gym's list is edited later.
+- **Presets are starting points.** The sample colour orders are placeholders, not any real gym's grading.
+
+**Proposed decision for `decision.md`** (for you to add if you agree):
+
+> **Per-gym grade scales.** Each gym defines an ordered list of grades, each with a name and an optional colour. Climbs store a copy of the grade and its relative difficulty within that gym. Grades are never converted between gyms. **Why:** Australian gyms commonly grade by colour and the order differs between gyms, so one global scale would be wrong. **Revisit if:** users want progress across gyms, in which case add an optional rough V range to each grade.
