@@ -7,7 +7,7 @@ Expo, React Native, TypeScript, Expo Router, Reanimated and Gesture Handler for 
 
 ## Design process
 - Read `app/DESIGN.md` and `app/references/` before any UI work.
-- Use the expo, animate-expo and frontend-design skills.
+- Use the expo, expo-animation and frontend-design skills.
 - Before building UI, state the design direction: typography, palette, motion, signature interaction.
 
 ## Design rules
