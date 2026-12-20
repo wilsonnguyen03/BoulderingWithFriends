@@ -6,6 +6,7 @@ import Animated, {
   ReduceMotion,
   useAnimatedReaction,
   useAnimatedStyle,
+  useDerivedValue,
   useReducedMotion,
   useSharedValue,
   withTiming,
@@ -17,7 +18,9 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { GradeTag } from '@/components/grade-tag';
 import { slam, thud } from '@/components/haptics';
 import { Hold } from '@/components/hold';
+import { easeOut, ring } from '@/components/motion';
 import { Press } from '@/components/press';
+import { Puff, PUFFS } from '@/components/puff';
 import { Stickers } from '@/components/stickers';
 import { WallSurface } from '@/components/wall-surface';
 import { isNewBest, nuggetFor } from '@/data/nugget';
@@ -58,16 +61,6 @@ const spots = [
   [1, 1],
 ];
 
-/** A damped spring as a function of time, so skipping is just jumping the clock to the end. */
-function ring(t: number, decay: number, speed: number) {
-  'worklet';
-  return t <= 0 ? 0 : Math.exp(-decay * t) * Math.sin(speed * t);
-}
-function easeOut(x: number) {
-  'worklet';
-  return 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
-}
-
 type Clock = { t: SharedValue<number>; impact: number; total: number };
 
 export function Posted({ id }: { id: string }) {
@@ -103,6 +96,7 @@ function Celebration({ climb }: { climb: Climb }) {
   const total = impact + (best && run.full ? Math.max(settle, 1.1) : settle);
   const t = useSharedValue(0);
   const clock: Clock = { t, impact, total };
+  const since = useDerivedValue(() => t.get() - impact);
 
   useEffect(() => {
     t.set(0);
@@ -234,7 +228,7 @@ function Celebration({ climb }: { climb: Climb }) {
           />
         ))}
         {sent &&
-          Array.from({ length: 9 }, (_, i) => (
+          Array.from({ length: PUFFS }, (_, i) => (
             <Puff
               key={i}
               i={i}
@@ -242,7 +236,7 @@ function Celebration({ climb }: { climb: Climb }) {
               y={centerY}
               reach={gap * 0.95}
               color={theme.chalk}
-              clock={clock}
+              since={since}
             />
           ))}
         <Animated.View
@@ -371,43 +365,6 @@ function Neighbour({ climb, x, y, size, distance, side, wave, clock }: Neighbour
         glossy={climb.result === 'flash'}
       />
     </Animated.View>
-  );
-}
-
-type PuffProps = { i: number; x: number; y: number; reach: number; color: string; clock: Clock };
-
-function Puff({ i, x, y, reach, color, clock }: PuffProps) {
-  const { t, impact } = clock;
-  const angle = (i / 9) * Math.PI * 2 + 0.3;
-  const size = 34 + ((i * 13) % 24);
-  const style = useAnimatedStyle(() => {
-    const k = (t.get() - impact) / 0.35;
-    const out = easeOut(k);
-    return {
-      opacity: k <= 0 || k >= 1 ? 0 : 0.85 * (1 - k),
-      transform: [
-        { translateX: Math.cos(angle) * reach * out },
-        { translateY: Math.sin(angle) * reach * 0.8 * out },
-        { scale: 0.5 + out },
-      ],
-    };
-  });
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[
-        {
-          position: 'absolute',
-          left: x - size / 2,
-          top: y - size / 2,
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: color,
-        },
-        style,
-      ]}
-    />
   );
 }
 

@@ -234,10 +234,14 @@ Grade, result and tries stay the whole job. A **Details** button beside the mess
 
 - **Loading:** one hold being squeezed, shown only while the app gets ready. It never adds a wait.
 - **Welcome:** the name, and a hold to squeeze that gets grumpier as it gets harder.
-- **Account:** Apple, Google or email. It can be skipped. Guests can log climbs, and are asked to sign up when they share, follow or cheer, then return to what they were doing.
-- **Setup:** pick your own hold and name, then your gym, then people to follow. It ends on the log screen.
+- **Get started is a climb.** One question per hold, with a wall of mixed holds behind it. Answering lets go of the hold and climbs to the next one: reach, dyno, traverse, rock over, swing, dyno, then a mantle over the top. A dyno sinks first, then flies with air rushing past and a bigger landing. Whichever hold gets caught rattles and puffs chalk, so you can see which one you are hanging on.
+- Each move takes about a second. Tapping skips it, Back climbs down, and reduced motion swaps the questions with no movement.
+- **The questions:** name, your hold, gym, what kind of climber you are, account, username, people to follow. The account can be skipped, which goes straight to the top. It ends on the log screen.
+- Guests are asked to sign up when they share, follow or cheer. They only get the last three questions, then return to what they were doing.
+- **Log in is one page.** The hold above the form reacts: "Who?" for the email, "Shhh" for the password, "Nope" and a shake for a mistake, "Allez!" and off it jumps when you are in.
+- **Names** are checked for offensive words, including number swaps and spacing, and usernames also for names that could pass for BouldR staff. The server has to repeat these checks once accounts are real.
 - Accounts are a preview: nothing is checked, sent or saved. Logging in opens the sample climber, Mika. Signing up starts an empty wall.
-- Still to do when accounts are real: the official Apple and Google buttons, links to the terms and privacy policy, logging out and deleting the account.
+- Still to do when accounts are real: the official Apple and Google buttons, links to the terms and privacy policy, logging out and deleting the account. See `backend/SUPABASE_PLAN.md`.
 
 ### The year recap
 

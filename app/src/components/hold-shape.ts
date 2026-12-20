@@ -23,7 +23,7 @@ export type HoldShape = { family: Family; seed: number };
 export type Outline = number[];
 
 /** Repeatable noise from 0 to 1, so a hold looks the same every time it is drawn. */
-const noise = (seed: number, i: number) => {
+export const noise = (seed: number, i: number) => {
   const v = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453;
   return v - Math.floor(v);
 };

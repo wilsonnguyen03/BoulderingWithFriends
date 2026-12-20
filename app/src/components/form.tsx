@@ -61,7 +61,10 @@ export function Field({ label, error, hint, secureTextEntry, ...input }: FieldPr
           placeholderTextColor={theme.soft}
           secureTextEntry={secureTextEntry && !visible}
           {...input}
-          onFocus={() => setFocused(true)}
+          onFocus={(e) => {
+            setFocused(true);
+            input.onFocus?.(e);
+          }}
           onBlur={() => setFocused(false)}
           style={[styles.input, { color: theme.ink }]}
         />
@@ -87,12 +90,19 @@ export function Field({ label, error, hint, secureTextEntry, ...input }: FieldPr
   );
 }
 
-type ButtonProps = { label: string; onPress: () => void; quiet?: boolean };
+type ButtonProps = {
+  label: string;
+  onPress: () => void;
+  quiet?: boolean;
+  /** Read out instead of a label that is too short on its own. */
+  name?: string;
+};
 
-export function BigButton({ label, onPress, quiet }: ButtonProps) {
+export function BigButton({ label, onPress, quiet, name = label }: ButtonProps) {
   const theme = useTheme();
   return (
     <Press
+      accessibilityLabel={name}
       onPress={onPress}
       style={[styles.button, { backgroundColor: quiet ? theme.raised : theme.ink }]}
     >
@@ -101,7 +111,7 @@ export function BigButton({ label, onPress, quiet }: ButtonProps) {
   );
 }
 
-export function TextLink({ label, onPress }: Omit<ButtonProps, 'quiet'>) {
+export function TextLink({ label, onPress }: Pick<ButtonProps, 'label' | 'onPress'>) {
   const theme = useTheme();
   return (
     <Press onPress={onPress} outerStyle={{ alignSelf: 'center' }} style={styles.linkBox}>

@@ -35,7 +35,7 @@ export default function RootLayout() {
 function Screens() {
   const theme = useTheme();
   const reduced = useReducedMotion();
-  const { account, setUp } = useStore();
+  const { setUp } = useStore();
   return (
     <Stack
       screenOptions={{
@@ -73,12 +73,9 @@ function Screens() {
         <Stack.Screen name="climber/[id]" />
         <Stack.Screen name="people" />
       </Stack.Protected>
-      <Stack.Screen name="sign-up" />
+      <Stack.Screen name="sign-up" options={{ gestureEnabled: false }} />
       <Stack.Screen name="log-in" />
       <Stack.Screen name="forgot-password" />
-      <Stack.Protected guard={account !== 'none'} redirectTo="welcome">
-        <Stack.Screen name="setup" options={{ gestureEnabled: false }} />
-      </Stack.Protected>
       <Stack.Screen name="gyms/index" options={{ presentation: 'fullScreenModal' }} />
       <Stack.Screen name="gyms/[id]" options={{ presentation: 'fullScreenModal' }} />
     </Stack>

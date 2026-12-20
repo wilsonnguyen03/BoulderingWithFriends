@@ -1,5 +1,5 @@
-import { SignUp } from '@/screens/account';
+import { GetStarted } from '@/screens/get-started';
 
 export default function SignUpRoute() {
-  return <SignUp />;
+  return <GetStarted />;
 }
