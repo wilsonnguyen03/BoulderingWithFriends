@@ -14,12 +14,11 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { BoltGrid } from '@/components/bolt-grid';
 import { GradeTag } from '@/components/grade-tag';
 import { slam, thud } from '@/components/haptics';
 import { Hold } from '@/components/hold';
-import { seedFrom } from '@/components/hold-shape';
 import { Press } from '@/components/press';
+import { WallSurface } from '@/components/wall-surface';
 import { isNewBest, nuggetFor } from '@/data/nugget';
 import { useStore } from '@/data/store';
 import type { Climb, Result } from '@/data/types';
@@ -95,7 +94,10 @@ function Celebration({ climb }: { climb: Climb }) {
   const wave = flash || best; // The whole wall joins in.
 
   const [run, setRun] = useState({ n: 0, full: posted[climb.result] <= FULL_SHOWS || best });
-  const { fly, tighten, settle } = timelines[climb.result][run.full ? 'full' : 'quick'];
+  const rock = gym?.rock !== undefined;
+  const timeline = timelines[climb.result][run.full ? 'full' : 'quick'];
+  const { fly, settle } = timeline;
+  const tighten = rock ? 0 : timeline.tighten; // Nobody bolts holds onto real rock.
   const impact = fly + tighten;
   const total = impact + (best && run.full ? Math.max(settle, 1.1) : settle);
   const t = useSharedValue(0);
@@ -135,7 +137,7 @@ function Celebration({ climb }: { climb: Climb }) {
     const arrive = easeOut(now / fly);
     const after = now - impact;
     let rotate = 0;
-    if (sent) {
+    if (sent && !rock) {
       // Three clicks of a ratchet rather than one smooth turn.
       const turn = Math.min(1, Math.max(0, (now - fly) / tighten)) * 3;
       rotate = now >= impact ? 0 : -90 * (1 - (Math.floor(turn) + easeOut(turn % 1)) / 3);
@@ -144,7 +146,8 @@ function Celebration({ climb }: { climb: Climb }) {
     }
     if (project && after > 0) {
       // One loose bolt: it swings until it finds its angle.
-      rotate = now >= total ? 13 : 13 * (1 - Math.exp(-5 * after)) + ring(after, 3.2, 13) * 26;
+      const rest = rock ? 0 : 13;
+      rotate = now >= total ? rest : rest * (1 - Math.exp(-5 * after)) + ring(after, 3.2, 13) * 26;
     }
     const squash = ring(after, 9, 26) * (wave ? 0.34 : 0.2);
     const lift = (1 - arrive) * 1.3 + (after < 0 ? 0.12 * arrive : 0);
@@ -169,7 +172,12 @@ function Celebration({ climb }: { climb: Climb }) {
     transform: [{ scale: 1 + (wave ? 0.3 : 0.08) * ring(t.get() - impact, 7, 16) }],
   }));
 
-  const words = {
+  const rockWords = {
+    flash: { title: 'Flashed!', line: 'First go on real rock. Rude.' },
+    sent: { title: 'Topped out.', line: 'The rock didn’t move. You did.' },
+    project: { title: 'Not today.', line: 'It has sat there for ages. It can wait.' },
+  };
+  const plasticWords = {
     flash: { title: 'Flashed!', line: 'Not a speck of chalk on it.' },
     sent: {
       title: 'Sent.',
@@ -179,7 +187,8 @@ function Celebration({ climb }: { climb: Climb }) {
           : 'Bolted on and going nowhere.',
     },
     project: { title: 'Still loose.', line: 'Come back with a bigger spanner.' },
-  }[climb.result];
+  };
+  const words = (rock ? rockWords : plasticWords)[climb.result];
 
   return (
     <Pressable
@@ -188,7 +197,7 @@ function Celebration({ climb }: { climb: Climb }) {
       style={{ flex: 1, overflow: 'hidden', backgroundColor: roomTint(theme, climb.holdColor) }}
     >
       <View style={{ height: stage + insets.top }}>
-        <BoltGrid width={width} height={stage + insets.top} gap={gap / 2} />
+        <WallSurface width={width} height={stage + insets.top} gap={gap / 2} outdoors={rock} />
         {flash && (
           <Animated.View
             style={[
@@ -240,7 +249,7 @@ function Celebration({ climb }: { climb: Climb }) {
             color={climb.holdColor}
             difficulty={climb.grade.difficulty}
             size={holdSize}
-            seed={seedFrom(climb.id)}
+            shape={climb.shape}
             attempts={climb.attempts}
             glossy={flash}
           />
@@ -287,10 +296,12 @@ function Celebration({ climb }: { climb: Climb }) {
           </Press>
           <Press
             outerStyle={{ flex: 1 }}
-            onPress={() => router.dismissTo('/')}
+            onPress={() => router.dismissTo(climb.shared ? '/feed' : '/')}
             style={[styles.button, { backgroundColor: theme.ink }]}
           >
-            <Text style={[styles.buttonText, { color: theme.panel }]}>See my wall</Text>
+            <Text style={[styles.buttonText, { color: theme.panel }]}>
+              {climb.shared ? 'See it posted' : 'See my wall'}
+            </Text>
           </Press>
         </View>
       </View>
@@ -331,7 +342,7 @@ function Neighbour({ climb, x, y, size, distance, side, wave, clock }: Neighbour
         color={climb.holdColor}
         difficulty={climb.grade.difficulty}
         size={size}
-        seed={seedFrom(climb.id)}
+        shape={climb.shape}
         attempts={climb.attempts}
         glossy={climb.result === 'flash'}
       />

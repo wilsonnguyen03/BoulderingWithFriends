@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { tick } from '@/components/haptics';
 import { Hold } from '@/components/hold';
+import { scaleShapes, seedFrom } from '@/components/hold-shape';
 import { Icon } from '@/components/icon';
 import { Press } from '@/components/press';
 import { SamplePhoto } from '@/components/sample-photo';
@@ -23,7 +24,7 @@ import { SqueezeHold } from '@/components/squeeze-hold';
 import { difficultyAt, gradeSetsHoldColor } from '@/data/grades';
 import { useStore } from '@/data/store';
 import type { Result } from '@/data/types';
-import { fonts, holdColorIds, holdColors, roomTint, useTheme, type HoldColorId } from '@/theme';
+import { fonts, holdColorIds, holdColors, isRock, roomTint, useTheme, type HoldColorId } from '@/theme';
 
 const results: { id: Result; label: string }[] = [
   { id: 'flash', label: 'Flashed' },
@@ -36,7 +37,7 @@ export function LogClimb() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const reduced = useReducedMotion();
-  const { climbs, currentGym: gym, addClimb } = useStore();
+  const { climbs, currentGym: gym, addClimb, sharing, setSharing } = useStore();
 
   // Start from the last climb here: most people log several similar climbs in a row.
   const last = climbs.find((climb) => climb.gymId === gym.id);
@@ -45,9 +46,15 @@ export function LogClimb() {
   const index = Math.min(gym.steps.length - 1, pickedByGym[gym.id] ?? Math.max(0, lastIndex));
   const step = gym.steps[index];
 
-  const [pickedColor, setPickedColor] = useState<HoldColorId>(last?.holdColor ?? 'blue');
+  const [pickedColor, setPickedColor] = useState<HoldColorId>(
+    last && !isRock(last.holdColor) ? last.holdColor : 'blue',
+  );
   const colorIsGrade = gradeSetsHoldColor(gym);
-  const color = colorIsGrade && step.colorId ? step.colorId : pickedColor;
+  const color = gym.rock ?? (colorIsGrade && step.colorId ? step.colorId : pickedColor);
+
+  // A fresh set of shapes for every log, so two blues never look quite the same.
+  const [shuffle] = useState(climbs.length * 3);
+  const shapes = scaleShapes(gym.steps.length, seedFrom(gym.id) + shuffle);
 
   const [result, setResult] = useState<Result>('sent');
   const [attempts, setAttempts] = useState(2);
@@ -113,6 +120,8 @@ export function LogClimb() {
       gymId: gym.id,
       grade: { ...step, difficulty: target },
       holdColor: color,
+      shape: shapes[index],
+      shared: sharing,
       attempts,
       result,
       caption: caption.trim() || undefined,
@@ -158,7 +167,21 @@ export function LogClimb() {
             </Text>
             <Icon name="down" color={theme.ink} size={18} />
           </Press>
-          <View style={styles.close} />
+          <Press
+            accessibilityRole="switch"
+            accessibilityLabel="Share with friends"
+            accessibilityState={{ checked: sharing }}
+            onPress={() => {
+              tick();
+              setSharing(!sharing);
+            }}
+            style={[styles.share, { backgroundColor: sharing ? theme.ink : theme.raised }]}
+          >
+            <Icon name={sharing ? 'friends' : 'person'} color={sharing ? theme.panel : theme.ink} size={20} />
+            <Text style={[styles.small, { color: sharing ? theme.panel : theme.ink }]}>
+              {sharing ? 'Friends' : 'Just me'}
+            </Text>
+          </Press>
         </View>
 
         <ScrollView
@@ -177,7 +200,7 @@ export function LogClimb() {
               color={color}
               label={step.label}
               index={index}
-              count={gym.steps.length}
+              shapes={shapes}
               size={holdSize}
               difficulty={difficulty}
               onStep={setIndex}
@@ -211,10 +234,10 @@ export function LogClimb() {
                   style={[styles.grade, selected && { backgroundColor: theme.raised }]}
                 >
                   <Hold
-                    color={option.colorId ?? color}
+                    color={gym.rock ?? option.colorId ?? color}
                     difficulty={difficultyAt(i, gym.steps.length)}
                     size={40}
-                    seed={i * 7}
+                    shape={shapes[i]}
                     bolt={false}
                   />
                   <Text maxFontSizeMultiplier={1.4} style={[styles.small, { color: theme.ink }]}>
@@ -225,7 +248,7 @@ export function LogClimb() {
             })}
           </ScrollView>
 
-          {!colorIsGrade && (
+          {!colorIsGrade && !gym.rock && (
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -319,7 +342,7 @@ export function LogClimb() {
               <TextInput
                 value={caption}
                 onChangeText={setCaption}
-                placeholder="How did it go? (optional)"
+                placeholder={gym.rock ? 'Which boulder? (optional)' : 'How did it go? (optional)'}
                 placeholderTextColor={theme.soft}
                 accessibilityLabel="Caption, optional"
                 maxLength={140}
@@ -334,7 +357,9 @@ export function LogClimb() {
           style={[styles.padded, { paddingTop: 8, paddingBottom: Math.max(insets.bottom, 12) }]}
         >
           <Press onPress={post} style={[styles.post, { backgroundColor: theme.ink }]}>
-            <Text style={[styles.postText, { color: theme.panel }]}>Bolt it on</Text>
+            <Text style={[styles.postText, { color: theme.panel }]}>
+              {gym.rock ? 'Chalk it up' : 'Bolt it on'}
+            </Text>
           </Press>
         </View>
       </KeyboardAvoidingView>
@@ -348,6 +373,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 6,
     paddingHorizontal: 12,
   },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
@@ -358,7 +384,15 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 16,
     borderRadius: 22,
-    maxWidth: 240,
+    flexShrink: 1,
+  },
+  share: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    borderRadius: 22,
   },
   gymText: { fontFamily: fonts.bold, fontSize: 16, flexShrink: 1 },
   body: { flexGrow: 1, gap: 12 },

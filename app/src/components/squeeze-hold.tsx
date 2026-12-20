@@ -9,6 +9,7 @@ import Animated, {
   useAnimatedProps,
   useAnimatedReaction,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
   withSpring,
   type SharedValue,
@@ -16,8 +17,9 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { fonts, holdColors, useTheme, type HoldColorId } from '@/theme';
-import { holdPath } from './hold-shape';
+import { fonts, holdColors, isRock, useTheme, type HoldColorId } from '@/theme';
+import { Pockets } from './hold';
+import { blend, extentOf, holdPath, outlineOf, type HoldShape } from './hold-shape';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const DRAG_RANGE = 240; // points of drag from easiest to hardest
@@ -27,16 +29,20 @@ type Props = {
   color: HoldColorId;
   label: string;
   index: number;
-  count: number;
+  /** One shape per grade. Squeezing melts each into the next. */
+  shapes: HoldShape[];
   size: number;
   /** Live difficulty. The parent also springs it when a grade is tapped. */
   difficulty: SharedValue<number>;
   onStep: (index: number) => void;
 };
 
-export function SqueezeHold({ color, label, index, count, size, difficulty, onStep }: Props) {
+export function SqueezeHold({ color, label, index, shapes, size, difficulty, onStep }: Props) {
   const theme = useTheme();
   const { face, side, on } = holdColors[color];
+  const rock = isRock(color);
+  const count = shapes.length;
+  const outlines = shapes.map((shape, i) => outlineOf(shape, i / (count - 1), rock));
   const start = useSharedValue(0);
   const grip = useSharedValue(0);
   const touching = useSharedValue(false);
@@ -89,9 +95,16 @@ export function SqueezeHold({ color, label, index, count, size, difficulty, onSt
     [count, onStep],
   );
 
-  const shadowProps = useAnimatedProps(() => ({ d: holdPath(difficulty.get(), 3, 9) }));
-  const sideProps = useAnimatedProps(() => ({ d: holdPath(difficulty.get(), 3, 4) }));
-  const faceProps = useAnimatedProps(() => ({ d: holdPath(difficulty.get(), 3) }));
+  // `difficulty` has to be read right here: Reanimated does not track reads hidden in a helper.
+  const outline = useDerivedValue(() => {
+    const at = clamp(difficulty.get()) * (count - 1);
+    const i = Math.min(count - 2, Math.floor(at));
+    return blend(outlines[i], outlines[i + 1], at - i);
+  });
+  const shadowProps = useAnimatedProps(() => ({ d: holdPath(outline.get(), rock, 9) }));
+  const sideProps = useAnimatedProps(() => ({ d: holdPath(outline.get(), rock, 4) }));
+  const faceProps = useAnimatedProps(() => ({ d: holdPath(outline.get(), rock) }));
+  const planeProps = useAnimatedProps(() => ({ d: holdPath(outline.get(), true, -5, 0.8) }));
   const squash = useAnimatedStyle(() => ({
     transform: [{ scaleX: 1 + grip.get() * 0.05 }, { scaleY: 1 - grip.get() * 0.06 }],
   }));
@@ -102,6 +115,14 @@ export function SqueezeHold({ color, label, index, count, size, difficulty, onSt
     difficulty.set(withSpring(next / (count - 1), SETTLE));
     onStep(next);
   };
+
+  // Fit the label to the part of the hold behind it: pinches are narrow, crimps are thin.
+  const { rx, up, down } = extentOf(outlines[index]);
+  const labelWidth = rx * 0.88 * size * 0.86;
+  const fontSize = Math.max(
+    20,
+    Math.min(size * 0.23, labelWidth / (label.length * 0.62), Math.min(up, down) * 0.88 * size * 0.85),
+  );
 
   return (
     <GestureDetector gesture={gesture}>
@@ -119,6 +140,8 @@ export function SqueezeHold({ color, label, index, count, size, difficulty, onSt
             <AnimatedPath animatedProps={shadowProps} fill={theme.shadow} />
             <AnimatedPath animatedProps={sideProps} fill={side} />
             <AnimatedPath animatedProps={faceProps} fill={face} />
+            {rock && <AnimatedPath animatedProps={planeProps} fill="#FFFFFF" opacity={0.18} />}
+            {shapes[index].family === 'pocket' && <Pockets fill={side} />}
           </Svg>
           <View style={styles.labelBox} pointerEvents="none">
             <Text
@@ -129,8 +152,8 @@ export function SqueezeHold({ color, label, index, count, size, difficulty, onSt
                 styles.label,
                 {
                   color: on,
-                  width: size * 0.6,
-                  fontSize: size * (label.length <= 3 ? 0.23 : label.length <= 6 ? 0.17 : 0.12),
+                  width: Math.max(labelWidth, size * 0.36),
+                  fontSize,
                 },
               ]}
             >

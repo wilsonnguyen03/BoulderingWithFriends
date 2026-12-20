@@ -1,8 +1,9 @@
+import { View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { holdColors, type HoldColorId } from '@/theme';
 import { Hold } from './hold';
-import { View } from 'react-native';
+import { pickShape } from './hold-shape';
 
 const spots = [
   [0.2, 0.78, 0],
@@ -28,7 +29,7 @@ export function SamplePhoto({ color, width, height }: { color: HoldColorId; widt
       </Svg>
       {spots.map(([x, y, difficulty], i) => (
         <View key={i} style={{ position: 'absolute', left: x * width - hold / 2, top: y * height - hold / 2 }}>
-          <Hold color={color} difficulty={difficulty} size={hold} seed={i * 9} bolt={false} />
+          <Hold color={color} difficulty={difficulty} size={hold} shape={pickShape(difficulty, i * 9)} bolt={false} />
         </View>
       ))}
     </View>

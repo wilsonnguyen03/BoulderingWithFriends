@@ -36,7 +36,7 @@ export default function RootLayout() {
             animation: reduced ? 'fade' : 'default',
           }}
         >
-          <Stack.Screen name="index" />
+          <Stack.Screen name="(tabs)" />
           <Stack.Screen
             name="log"
             options={{ presentation: 'fullScreenModal', animation: reduced ? 'fade' : 'slide_from_bottom' }}

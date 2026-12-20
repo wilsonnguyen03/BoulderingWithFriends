@@ -1,17 +1,18 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Hold } from '@/components/hold';
-import { seedFrom } from '@/components/hold-shape';
 import { SamplePhoto } from '@/components/sample-photo';
+import { ME } from '@/data/sample';
 import { useStore } from '@/data/store';
 import { fonts, holdColors, roomTint, useTheme } from '@/theme';
 
 export function ClimbDetail({ id }: { id: string }) {
   const theme = useTheme();
-  const { climbs, gyms } = useStore();
-  const climb = climbs.find((other) => other.id === id);
+  const { allClimbs, gyms, people } = useStore();
+  const climb = allClimbs.find((other) => other.id === id);
   if (!climb) return null;
 
+  const person = climb.personId === ME ? undefined : people.find((p) => p.id === climb.personId);
   const gym = gyms.find((other) => other.id === climb.gymId);
   const date = new Date(climb.date).toLocaleDateString('en-AU', {
     weekday: 'long',
@@ -19,10 +20,11 @@ export function ClimbDetail({ id }: { id: string }) {
     month: 'long',
   });
   const tries = `${climb.attempts} ${climb.attempts === 1 ? 'try' : 'tries'}`;
+  const who = person ? `${person.name} ` : '';
   const story = {
-    flash: 'Flashed it, first try.',
-    sent: `Sent in ${tries}.`,
-    project: `Still projecting, ${tries} so far.`,
+    flash: person ? `${who}flashed it.` : 'Flashed it, first try.',
+    sent: person ? `${who}sent it in ${tries}.` : `Sent in ${tries}.`,
+    project: person ? `${who}is still projecting, ${tries} so far.` : `Still projecting, ${tries} so far.`,
   }[climb.result];
 
   return (
@@ -31,14 +33,15 @@ export function ClimbDetail({ id }: { id: string }) {
         color={climb.holdColor}
         difficulty={climb.grade.difficulty}
         size={190}
-        seed={seedFrom(climb.id)}
+        shape={climb.shape}
         attempts={climb.attempts}
         glossy={climb.result === 'flash'}
       />
       <Text style={[styles.grade, { color: theme.ink }]}>{climb.grade.label}</Text>
       <Text style={[styles.text, { color: theme.ink }]}>{story}</Text>
       <Text style={[styles.text, { color: theme.ink }]}>
-        {holdColors[climb.holdColor].name} holds at {gym?.name}, {date}
+        {holdColors[climb.holdColor].name} {gym?.rock ? 'rock' : 'holds'} at {gym?.name},{' '}
+        {date}
       </Text>
       {(climb.caption || climb.hasPhoto) && (
         <View style={styles.extras}>

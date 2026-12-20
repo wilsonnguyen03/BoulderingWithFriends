@@ -187,11 +187,31 @@ Choose **Fresh Ink** if sharing matters most, or **Noodle** if you want the most
 
 Each gym has its own ordered list of grades, easiest first. A grade is a name with an optional colour, so one system covers colour circuits, V grades, numbers, or a mix such as "Pink" followed by "Comp".
 
-- **Hold shape follows position in the list.** A gym's easiest grade is a jug and its hardest is a crimp, however many grades it has.
+- **Hold shape leans on position in the list, loosely.** See "Hold shapes" below.
 - **Two kinds of colour gym.** If the holds match the grade colour, picking the grade is enough. If the gym tags grades separately, the hold colour is asked for too.
 - **No comparing across gyms.** Blue at one gym is not blue at another, so "hardest" and "new best" are per gym and nothing is converted to V grades.
 - **Old climbs keep the grade they were logged with**, even if the gym's list is edited later.
 - **Presets are starting points.** The sample colour orders are placeholders, not any real gym's grading.
+
+### Hold shapes
+
+Small does not always mean hard, so shape and grade are only loosely linked. There are nine kinds: jug, ear, horn, wedge, sloper, pocket, pinch, edge and crimp. Each covers a wide, overlapping range of grades. Crimps only turn up on harder climbs and jugs on easier ones, but a big blank sloper can be almost anything. Every log gets a fresh set of shapes, and neighbouring grades never share a kind.
+
+### Outdoors
+
+A place can be real rock (sandstone, granite, basalt or limestone) instead of a gym. Climbs there are angular, gritty rocks with no bolts, the wall becomes a rock face, and the hold colour question disappears. V grades and Font grades are both available. The wording changes too: you "chalk it up" and "top out" rather than bolting anything on.
+
+### Profile
+
+Your profile is your wall for **today, this week or this month**, with arrows to step back through earlier ones. Quiet days use bigger holds so the wall never looks abandoned. There is deliberately no yearly view: that is saved for a Wrapped-style slideshow.
+
+### Friends
+
+- The feed shows shared climbs from you and the people you follow, newest first. Each post is a slice of wall tinted by the climb.
+- Reactions are "Allez!", "Fist bump" and "Chalk up".
+- **Sharing is opt-in.** Climbs start as "Just me". Switching to "Friends" is remembered for the next log.
+- Tapping someone opens their wall, showing only what they shared.
+- Not built yet: comments, private accounts with follow requests, blocking and reporting. Apple requires blocking and reporting for apps with user posts.
 
 **Proposed decision for `decision.md`** (for you to add if you agree):
 

@@ -18,10 +18,20 @@ export const holdColors = {
   black: { name: 'Black', face: '#39444C', side: '#1A2126', on: '#FFFFFF' },
   white: { name: 'White', face: '#FFFFFF', side: '#AEBCC4', on: '#1D2B36' },
   grey: { name: 'Grey', face: '#94A3AD', side: '#677681', on: '#1D2B36' },
+  // Real rock, for outdoor climbs.
+  sandstone: { name: 'Sandstone', face: '#DDA15E', side: '#A66E33', on: '#1D2B36' },
+  granite: { name: 'Granite', face: '#B4B2B5', side: '#7C7A80', on: '#1D2B36' },
+  basalt: { name: 'Basalt', face: '#5C6670', side: '#363E46', on: '#FFFFFF' },
+  limestone: { name: 'Limestone', face: '#E3DAC3', side: '#AC9F82', on: '#1D2B36' },
 } as const;
 
 export type HoldColorId = keyof typeof holdColors;
-export const holdColorIds = Object.keys(holdColors) as HoldColorId[];
+export const rockIds = ['sandstone', 'granite', 'basalt', 'limestone'] as const;
+export type RockId = (typeof rockIds)[number];
+export const isRock = (id: HoldColorId): id is RockId =>
+  (rockIds as readonly string[]).includes(id);
+/** Plastic colours only: the ones a gym can set routes in. */
+export const holdColorIds = (Object.keys(holdColors) as HoldColorId[]).filter((id) => !isRock(id));
 
 const light = {
   panel: '#DCE4E8',

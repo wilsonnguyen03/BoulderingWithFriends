@@ -4,12 +4,13 @@ import { ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Hold } from '@/components/hold';
+import { scaleShapes, seedFrom } from '@/components/hold-shape';
 import { Icon } from '@/components/icon';
 import { Press } from '@/components/press';
 import { difficultyAt, MAX_STEPS, MIN_STEPS, newId, presets } from '@/data/grades';
 import { useStore } from '@/data/store';
 import type { GradeStep } from '@/data/types';
-import { fonts, holdColorIds, holdColors, useTheme, type HoldColorId } from '@/theme';
+import { fonts, holdColorIds, holdColors, rockIds, useTheme, type HoldColorId } from '@/theme';
 
 const NEW_GRADE = 'New grade';
 
@@ -22,6 +23,7 @@ export function GradeEditor({ id }: { id: string }) {
   if (!gym) return null;
 
   const { steps } = gym;
+  const shapes = scaleShapes(steps.length, seedFrom(gym.id));
   const setSteps = (next: GradeStep[]) => updateGym(id, { steps: next });
   const change = (stepId: string, patch: Partial<GradeStep>) =>
     setSteps(steps.map((step) => (step.id === stepId ? { ...step, ...patch } : step)));
@@ -54,10 +56,29 @@ export function GradeEditor({ id }: { id: string }) {
           onBlur={() => {
             if (!gym.name.trim()) updateGym(id, { name: 'My gym' });
           }}
-          accessibilityLabel="Gym name"
+          accessibilityLabel="Place name"
           selectTextOnFocus
           style={[styles.title, { color: theme.ink, borderBottomColor: theme.bolt }]}
         />
+
+        <View style={styles.wrap}>
+          {([undefined, ...rockIds] as const).map((rock) => {
+            const selected = gym.rock === rock;
+            return (
+              <Press
+                key={rock ?? 'gym'}
+                accessibilityLabel={rock ? `Outdoors on ${holdColors[rock].name}` : 'Indoor gym'}
+                accessibilityState={{ selected }}
+                onPress={() => updateGym(id, { rock })}
+                style={[styles.preset, { backgroundColor: selected ? theme.ink : theme.raised }]}
+              >
+                <Text style={[styles.bold, { color: selected ? theme.panel : theme.ink }]}>
+                  {rock ? holdColors[rock].name : 'Indoor gym'}
+                </Text>
+              </Press>
+            );
+          })}
+        </View>
 
         <Text style={[styles.text, { color: theme.ink }]}>
           Start from a common scale, then change anything.
@@ -75,7 +96,7 @@ export function GradeEditor({ id }: { id: string }) {
           ))}
         </View>
 
-        {steps.every((step) => step.colorId) && (
+        {!gym.rock && steps.every((step) => step.colorId) && (
           <View style={styles.match}>
             <Text style={[styles.text, { color: theme.ink, flex: 1 }]}>
               Holds are the same colour as the grade. Turn off if your gym tags grades separately.
@@ -98,10 +119,10 @@ export function GradeEditor({ id }: { id: string }) {
                 onPress={() => setOpen(open === step.id ? null : step.id)}
               >
                 <Hold
-                  color={step.colorId ?? 'grey'}
+                  color={step.colorId ?? gym.rock ?? 'grey'}
                   difficulty={difficultyAt(i, steps.length)}
                   size={52}
-                  seed={i * 7}
+                  shape={shapes[i]}
                   bolt={false}
                 />
               </Press>
