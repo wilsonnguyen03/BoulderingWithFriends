@@ -25,6 +25,8 @@ type Store = {
   updateClimb: (id: string, change: Partial<Pick<Climb, 'styles' | 'feel' | 'caption' | 'attempts'>>) => void;
   /** Turns a "Not yet" into a send, and counts it as climbed today. */
   finishClimb: (id: string, attempts: number) => void;
+  /** Puts a finished climb back to "Not yet", on its old day with its old tries. */
+  undoFinish: (id: string) => void;
   updateGym: (id: string, change: Partial<Omit<Gym, 'id'>>) => void;
   addGym: () => string;
 };
@@ -94,11 +96,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ...climb,
         result: 'sent',
         attempts,
-        firstTried: climb.firstTried ?? climb.date,
+        notYet: { date: climb.date, attempts: climb.attempts },
         date: Date.now(),
       };
       setClimbs((all) => [sent, ...all.filter((other) => other.id !== id)]);
       setPosted((counts) => ({ ...counts, sent: counts.sent + 1 }));
+    },
+    undoFinish: (id) => {
+      const climb = allClimbs.find((other) => other.id === id);
+      if (!climb?.notYet || climb.personId !== ME) return;
+      const { notYet, ...rest } = climb;
+      const back: Climb = { ...rest, ...notYet, result: 'project' };
+      setClimbs((all) =>
+        [back, ...all.filter((other) => other.id !== id)].sort((a, b) => b.date - a.date),
+      );
+      setPosted((counts) => ({ ...counts, sent: Math.max(0, counts.sent - 1) }));
     },
     updateGym: (id, change) =>
       setGyms((all) => all.map((gym) => (gym.id === id ? { ...gym, ...change } : gym))),

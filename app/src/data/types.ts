@@ -31,8 +31,8 @@ export type Climb = {
   personId: string;
   /** When it was logged, or sent if it took more than one visit. */
   date: number;
-  /** When a climb that was once "Not yet" was first logged. */
-  firstTried?: number;
+  /** How it stood as a "Not yet", kept once it is sent so the send can be undone. */
+  notYet?: { date: number; attempts: number };
   gymId: string;
   /** Copied at log time, so editing a gym's grades never rewrites old climbs. */
   grade: GradeStep & { difficulty: number };

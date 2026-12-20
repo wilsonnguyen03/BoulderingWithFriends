@@ -15,7 +15,7 @@ import { fonts, holdColors, roomTint, useTheme } from '@/theme';
 
 export function ClimbDetail({ id }: { id: string }) {
   const theme = useTheme();
-  const { allClimbs, gyms, people, updateClimb, finishClimb } = useStore();
+  const { allClimbs, gyms, people, updateClimb, finishClimb, undoFinish } = useStore();
   const [editing, setEditing] = useState(false);
   const climb = allClimbs.find((other) => other.id === id);
   if (!climb) return null;
@@ -25,7 +25,7 @@ export function ClimbDetail({ id }: { id: string }) {
   const dayOf = (time: number) =>
     new Date(time).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
   const date = dayOf(climb.date);
-  const firstTried = climb.firstTried && dayOf(climb.firstTried);
+  const firstTried = climb.notYet && dayOf(climb.notYet.date);
   const canFinish = !person && climb.result === 'project';
   const holdSize = canFinish ? 150 : 190;
   const tries = `${climb.attempts} ${climb.attempts === 1 ? 'try' : 'tries'}`;
@@ -109,6 +109,11 @@ export function ClimbDetail({ id }: { id: string }) {
           />
         </View>
       )}
+      {!person && climb.notYet && !editing && (
+        <Press onPress={() => undoFinish(climb.id)} style={styles.undo}>
+          <Text style={[styles.undoText, { color: theme.ink }]}>Change back to “Not yet”</Text>
+        </Press>
+      )}
       {!person && (
         <Press
           onPress={() => {
@@ -152,6 +157,8 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     justifyContent: 'center',
   },
+  undo: { minHeight: 44, marginTop: 8, justifyContent: 'center' },
+  undoText: { fontFamily: fonts.bold, fontSize: 15, textDecorationLine: 'underline' },
   editText: { fontFamily: fonts.bold, fontSize: 16 },
   grade: { fontFamily: fonts.display, fontSize: 48, lineHeight: 56 },
   text: { fontFamily: fonts.body, fontSize: 16, textAlign: 'center' },

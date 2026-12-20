@@ -218,7 +218,7 @@ Your profile is your wall for **today, this week or this month**, with arrows to
 ### Not yet, and campus
 
 - A climb that hasn't gone is saved like any other, with a paper **"Not yet"** sticker on its hold. The app never says "fail".
-- Opening one of your own "Not yet" climbs lets you set the total tries, then choose "Still not yet" or **"Sent it!"**. Sending it removes the sticker, plays the celebration and moves the climb to today. It stays one climb, and its page says when you first tried it.
+- Opening one of your own "Not yet" climbs lets you set the total tries, then choose "Still not yet" or **"Sent it!"**. Sending it removes the sticker, plays the celebration and moves the climb to today. It stays one climb, and its page says when you first tried it. An accidental send can be undone from the celebration or the climb's page, which puts back the old day and tries.
 - **"Campus"** (no feet) is a separate switch, because it can go with a flash, a send or a "Not yet". It gets a strip of dark tape.
 - Stickers show on the wall, in the feed, on the climb's page and while logging.
 

@@ -85,7 +85,7 @@ function Celebration({ climb }: { climb: Climb }) {
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const { width, height } = useWindowDimensions();
-  const { climbs, gyms, posted } = useStore();
+  const { climbs, gyms, posted, undoFinish } = useStore();
   const gym = gyms.find((other) => other.id === climb.gymId);
 
   const best = isNewBest(climb, climbs);
@@ -288,15 +288,28 @@ function Celebration({ climb }: { climb: Climb }) {
       </View>
 
       <View style={[styles.actions, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-        {!reduced && (
-          <Press
-            onPress={() => setRun((before) => ({ n: before.n + 1, full: true }))}
-            outerStyle={{ alignSelf: 'center' }}
-            style={styles.replay}
-          >
-            <Text style={[styles.replayText, { color: theme.ink }]}>Play it again</Text>
-          </Press>
-        )}
+        <View style={styles.links}>
+          {!reduced && (
+            <Press
+              onPress={() => setRun((before) => ({ n: before.n + 1, full: true }))}
+              style={styles.replay}
+            >
+              <Text style={[styles.replayText, { color: theme.ink }]}>Play it again</Text>
+            </Press>
+          )}
+          {climb.notYet && (
+            <Press
+              accessibilityLabel="Undo, change back to Not yet"
+              onPress={() => {
+                router.dismissTo('/');
+                undoFinish(climb.id);
+              }}
+              style={styles.replay}
+            >
+              <Text style={[styles.replayText, { color: theme.ink }]}>Undo</Text>
+            </Press>
+          )}
+        </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Press
             outerStyle={{ flex: 1 }}
@@ -413,6 +426,7 @@ const styles = StyleSheet.create({
   },
   nuggetText: { fontFamily: fonts.bold, fontSize: 15, flexShrink: 1 },
   actions: { paddingHorizontal: 16, gap: 6 },
+  links: { flexDirection: 'row', justifyContent: 'center', gap: 28 },
   replay: { minHeight: 44, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
   replayText: { fontFamily: fonts.bold, fontSize: 15, textDecorationLine: 'underline' },
   button: {
