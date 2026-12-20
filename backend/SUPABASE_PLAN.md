@@ -1,6 +1,6 @@
 # Supabase plan
 
-Step 1 is built. Nothing is connected to Supabase yet.
+Step 1 is built. The tables and rules for step 2 are written and tested on this computer. Nothing is connected to Supabase yet.
 
 ## What changes for people
 
@@ -20,16 +20,18 @@ Step 1 is built. Nothing is connected to Supabase yet.
 | Table | Holds | Who can read it |
 |---|---|---|
 | `profiles` | name, username, hold colour and shape, bio | anyone signed in |
-| `places` | a gym or crag, its ordered grades, who added it | anyone signed in |
+| `places` | your copy of a gym or crag and its ordered grades | you, plus anyone who can see a climb you logged there |
 | `climbs` | everything a climb has now, including its own copy of the grade | you, plus your followers if it is shared |
 | `follows` | who follows whom | the two people involved |
 | `cheers` | one row per person, climb and cheer | anyone who can see the climb |
 | `blocks` | who blocked whom | only the person who blocked |
-| `reports` | reported climbs and people | nobody in the app |
+| `reports` | reported climbs and people, with what was said at the time | nobody in the app |
 
 - Every table has row level security on, so these rules hold even if someone talks to the database directly.
 - Climb ids are made on the phone, so uploading the same climb twice cannot duplicate it.
-- A block hides both people from each other everywhere.
+- A block hides both people from each other everywhere and ends any following. The person blocked is never told.
+- Places were going to be readable by anyone signed in. They are narrower now because people type the names, and "Mika's garage" is not for strangers. A shared gym list can be added later.
+- Following needs no approval, so anyone signed in can follow you and see your shared climbs. You can remove or block a follower.
 - `blocks` and `reports` are in from the start because Apple requires them for apps with user posts.
 
 ## Usernames
@@ -43,9 +45,9 @@ No word list catches everything, so reporting a person also covers their name.
 Each step ends with something to try and review.
 
 1. **Save on the phone (done).** Climbs, gyms and your profile survive a reload. No Supabase needed.
-2. **Project and tables.** The tables and rules above as migration files in `backend/`, with tests that one person cannot read or change another person's private climbs.
+2. **Project and tables (written, not live).** The tables and rules above are in `supabase/migrations/`, with tests that one person cannot read or change another person's private climbs. Still to do: make the project and send them to it.
 3. **Email accounts.** Sign up, log in, reset password, log out, and delete your account and everything in it.
-4. **Upload and download.** Guest climbs move into the new account. Changes made offline catch up.
+4. **Upload and download.** Guest climbs move into the new account. Changes made offline catch up. The four sample gyms need real ids first, and place names need a 60 letter limit in the app.
 5. **Friends.** Real follows, feed and cheers, then blocking and reporting.
 6. **Photos.** Private storage, with the location removed from each photo before upload.
 7. **Apple and Google sign-in**, with the move to a development build.
@@ -57,7 +59,9 @@ Each step ends with something to try and review.
 3. Keep the **secret** key and the database password to yourself. They must never go in the app, the repo or this chat.
 4. Before anyone outside your team signs up, choose an email sending service. Supabase's built-in one only delivers to members of your project's team, and only 2 messages an hour. It is enough for building and testing.
 
-The migration files for step 2 can be written before the project exists.
+## Running the tests
+
+From `backend/`, run `npm install` once, then `npm test`. They use a real Postgres 17 that runs inside Node, with a small stand-in for Supabase's sign-in, so no Docker, project or internet is needed. They do not cover Supabase's own API or sign-in, which get checked once the project exists.
 
 ## Not included
 
