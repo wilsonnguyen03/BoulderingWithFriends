@@ -15,6 +15,7 @@ export function Avatar({ person, size }: { person: Person; size: number }) {
         difficulty={0}
         size={size}
         bolt={false}
+        texture={false}
       />
       <Text
         allowFontScaling={false}

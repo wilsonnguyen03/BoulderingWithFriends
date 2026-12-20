@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   GestureDetector,
@@ -14,14 +15,16 @@ import Animated, {
   withSpring,
   type SharedValue,
 } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { fonts, holdColors, isRock, useTheme, type HoldColorId } from '@/theme';
-import { Pockets } from './hold';
+import { RockFace } from './hold';
 import { blend, extentOf, holdPath, outlineOf, type HoldShape } from './hold-shape';
+import { HoldTexture } from './hold-texture';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
+const AnimatedG = Animated.createAnimatedComponent(G);
 const DRAG_RANGE = 240; // points of drag from easiest to hardest
 const SETTLE = { duration: 400, dampingRatio: 0.8 };
 
@@ -39,6 +42,7 @@ type Props = {
 
 export function SqueezeHold({ color, label, index, shapes, size, difficulty, onStep }: Props) {
   const theme = useTheme();
+  const clip = `squeeze-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const { face, side, on } = holdColors[color];
   const rock = isRock(color);
   const count = shapes.length;
@@ -105,6 +109,11 @@ export function SqueezeHold({ color, label, index, shapes, size, difficulty, onS
   const sideProps = useAnimatedProps(() => ({ d: holdPath(outline.get(), rock, 4) }));
   const faceProps = useAnimatedProps(() => ({ d: holdPath(outline.get(), rock) }));
   const planeProps = useAnimatedProps(() => ({ d: holdPath(outline.get(), true, -5, 0.8) }));
+  // The surface belongs to one grade, so it fades out between grades and back in on the next.
+  const surfaceProps = useAnimatedProps(() => {
+    const away = Math.abs(clamp(difficulty.get()) * (count - 1) - index);
+    return { opacity: Math.max(0, 1 - away * 2.2) };
+  });
   const squash = useAnimatedStyle(() => ({
     transform: [{ scaleX: 1 + grip.get() * 0.05 }, { scaleY: 1 - grip.get() * 0.06 }],
   }));
@@ -141,7 +150,17 @@ export function SqueezeHold({ color, label, index, shapes, size, difficulty, onS
             <AnimatedPath animatedProps={sideProps} fill={side} />
             <AnimatedPath animatedProps={faceProps} fill={face} />
             {rock && <AnimatedPath animatedProps={planeProps} fill="#FFFFFF" opacity={0.18} />}
-            {shapes[index].family === 'pocket' && <Pockets fill={side} />}
+            <Defs>
+              <ClipPath id={clip}>
+                <Path d={holdPath(outlines[index], rock)} />
+              </ClipPath>
+            </Defs>
+            <AnimatedG animatedProps={surfaceProps}>
+              <G clipPath={`url(#${clip})`}>
+                {rock && <RockFace seed={shapes[index].seed} side={side} />}
+                <HoldTexture color={color} shape={shapes[index]} outline={outlines[index]} />
+              </G>
+            </AnimatedG>
           </Svg>
           <View style={styles.labelBox} pointerEvents="none">
             <Text

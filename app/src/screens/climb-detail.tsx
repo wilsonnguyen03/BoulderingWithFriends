@@ -80,11 +80,11 @@ export function ClimbDetail({ id }: { id: string }) {
             gradeLabel={climb.grade.label}
             onChange={(next) => updateClimb(climb.id, next)}
           />
-          <Text style={[styles.question, { color: theme.ink }]}>How did it go?</Text>
+          <Text style={[styles.question, { color: theme.ink }]}>Description</Text>
           <TextInput
             value={climb.caption ?? ''}
             onChangeText={(text) => updateClimb(climb.id, { caption: text || undefined })}
-            accessibilityLabel="Message, optional"
+            accessibilityLabel="Description, optional"
             maxLength={MESSAGE_LIMIT}
             multiline
             submitBehavior="blurAndSubmit"

@@ -407,9 +407,9 @@ export function LogClimb() {
               <TextInput
                 value={caption}
                 onChangeText={setCaption}
-                placeholder={gym.rock ? 'Which boulder?' : 'How did it go?'}
+                placeholder="Optional description"
                 placeholderTextColor={theme.soft}
-                accessibilityLabel="Message, optional"
+                accessibilityLabel="Description, optional"
                 maxLength={MESSAGE_LIMIT}
                 multiline
                 rows={1}

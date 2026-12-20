@@ -28,19 +28,26 @@ const noise = (seed: number, i: number) => {
   return v - Math.floor(v);
 };
 
-export function pickShape(difficulty: number, seed: number, avoid?: Family): HoldShape {
-  const options = (Object.keys(families) as Family[]).filter((family) => {
-    const { from, to } = families[family];
-    return family !== avoid && difficulty >= from && difficulty <= to;
-  });
+export function pickShape(difficulty: number, seed: number, avoid: Family[] = []): HoldShape {
+  const fits = (Object.keys(families) as Family[]).filter(
+    (family) => difficulty >= families[family].from && difficulty <= families[family].to,
+  );
+  // Long scales can run out of new kinds, so forget the oldest ones first.
+  let recent = avoid;
+  let options = fits.filter((family) => !recent.includes(family));
+  while (options.length === 0) {
+    recent = recent.slice(1);
+    options = fits.filter((family) => !recent.includes(family));
+  }
   return { family: options[Math.floor(noise(seed, 1) * options.length)], seed };
 }
 
-/** One shape per grade in a scale, never the same kind twice in a row. */
+/** One shape per grade in a scale, avoiding any kind used in the three grades before it. */
 export function scaleShapes(count: number, seed: number): HoldShape[] {
   const shapes: HoldShape[] = [];
   for (let i = 0; i < count; i++) {
-    shapes.push(pickShape(count < 2 ? 0 : i / (count - 1), seed + i * 7, shapes[i - 1]?.family));
+    const recent = shapes.slice(-3).map((shape) => shape.family);
+    shapes.push(pickShape(count < 2 ? 0 : i / (count - 1), seed + i * 7, recent));
   }
   return shapes;
 }

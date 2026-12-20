@@ -3,6 +3,7 @@ import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, Polygon } from 'react-na
 
 import { holdColors, isRock, useTheme, type HoldColorId } from '@/theme';
 import { extentOf, holdPath, outlineOf, type HoldShape } from './hold-shape';
+import { HoldTexture } from './hold-texture';
 
 type Props = {
   color: HoldColorId;
@@ -13,9 +14,20 @@ type Props = {
   attempts?: number;
   glossy?: boolean;
   bolt?: boolean;
+  /** Off where something has to be read on top of a very small hold. */
+  texture?: boolean;
 };
 
-export function Hold({ color, shape, difficulty, size, attempts = 1, glossy, bolt = true }: Props) {
+export function Hold({
+  color,
+  shape,
+  difficulty,
+  size,
+  attempts = 1,
+  glossy,
+  bolt = true,
+  texture = true,
+}: Props) {
   const theme = useTheme();
   const clip = `hold-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const rock = isRock(color);
@@ -50,6 +62,7 @@ export function Hold({ color, shape, difficulty, size, attempts = 1, glossy, bol
             opacity={color === 'black' ? 0.1 : 0.2}
           />
         )}
+        {texture && <HoldTexture color={color} shape={shape} outline={radii} />}
         {Array.from({ length: smudges }, (_, i) => {
           const angle = seed + i * 2.4;
           const x = 50 + Math.cos(angle) * rx * 28;
@@ -68,7 +81,6 @@ export function Hold({ color, shape, difficulty, size, attempts = 1, glossy, bol
           );
         })}
       </G>
-      {shape.family === 'pocket' && <Pockets fill={side} />}
       {glossy && !rock && (
         <Path
           d={`M${50 - rx * 30} ${48 - up * 12}Q${50 - rx * 26} ${48 - up * 31} ${50 - rx * 4} ${48 - up * 32}`}
@@ -95,16 +107,6 @@ export function Hold({ color, shape, difficulty, size, attempts = 1, glossy, bol
         </>
       )}
     </Svg>
-  );
-}
-
-/** Finger holes, set above the bolt and the grade. */
-export function Pockets({ fill }: { fill: string }) {
-  return (
-    <>
-      <Ellipse cx={39} cy={28} rx={7.5} ry={6} fill={fill} />
-      <Ellipse cx={60} cy={27} rx={6.5} ry={5.5} fill={fill} />
-    </>
   );
 }
 

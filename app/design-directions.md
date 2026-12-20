@@ -195,7 +195,9 @@ Each gym has its own ordered list of grades, easiest first. A grade is a name wi
 
 ### Hold shapes
 
-Small does not always mean hard, so shape and grade are only loosely linked. There are nine kinds: jug, ear, horn, wedge, sloper, pocket, pinch, edge and crimp. Each covers a wide, overlapping range of grades. Crimps only turn up on harder climbs and jugs on easier ones, but a big blank sloper can be almost anything. Every log gets a fresh set of shapes, and neighbouring grades never share a kind.
+Small does not always mean hard, so shape and grade are only loosely linked. There are nine kinds: jug, ear, horn, wedge, sloper, pocket, pinch, edge and crimp. Each covers a wide, overlapping range of grades. Crimps only turn up on harder climbs and jugs on easier ones, but a big blank sloper can be almost anything. Every log gets a fresh set of shapes, and grades close together on the scale avoid sharing a kind.
+
+Each kind also has its own surface: a deep scoop on jugs, rings on ears, grooves on horns, flat faces on wedges, sandpaper on slopers, holes on pockets, ribs on pinches, slate layers on edges and scratches on crimps. The surface fades out while you squeeze between grades and fades in on the one you land on.
 
 ### Outdoors
 
