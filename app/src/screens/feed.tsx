@@ -16,6 +16,7 @@ import { Press } from '@/components/press';
 import { SamplePhoto } from '@/components/sample-photo';
 import { Stickers } from '@/components/stickers';
 import { TAB_BAR_SPACE } from '@/components/tab-bar';
+import { describeDetails } from '@/data/details';
 import { timeAgo } from '@/data/period';
 import { ME } from '@/data/sample';
 import { useStore } from '@/data/store';
@@ -84,6 +85,8 @@ function Post({ climb }: { climb: Climb }) {
         : 'First try'
       : `${climb.attempts} tries`;
 
+  const details = describeDetails(climb);
+
   return (
     <View style={[styles.post, { backgroundColor: roomTint(theme, climb.holdColor) }]}>
       <Press
@@ -106,7 +109,7 @@ function Post({ climb }: { climb: Climb }) {
       </Press>
 
       <Press
-        accessibilityLabel={`${headline}. ${tries}${climb.campus ? ', campus' : ''}. Open climb`}
+        accessibilityLabel={`${headline}. ${tries}${climb.campus ? ', campus' : ''}. ${details} Open climb`}
         onPress={() => router.push({ pathname: '/climb/[id]', params: { id: climb.id } })}
         style={styles.climb}
       >
@@ -124,6 +127,11 @@ function Post({ climb }: { climb: Climb }) {
         <View style={{ flex: 1 }}>
           <Text style={[styles.headline, { color: theme.ink }]}>{headline}</Text>
           <Text style={[styles.small, { color: theme.ink, fontSize: 16 }]}>{tries}</Text>
+          {details !== '' && (
+            <Text style={[styles.small, { color: theme.ink, fontSize: 16, marginTop: 4 }]}>
+              {details}
+            </Text>
+          )}
         </View>
       </Press>
 

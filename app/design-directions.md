@@ -219,6 +219,10 @@ Your profile is your wall for **today, this week or this month**, with arrows to
 - **"Campus"** (no feet) is a separate switch, because it can go with a flash, a send or a "Not yet". It gets a strip of dark tape.
 - Stickers show on the wall, in the feed, on the climb's page and while logging.
 
+### Climb details
+
+Grade, result and tries stay the whole job. A **Details** button beside the message opens two optional questions: what kind of climb it was (crimps, dyno, slab and so on, as many as apply) and whether it felt easier, about right or harder than its grade. Messages can be up to 280 characters. Anything skipped can be added later from the climb's own page.
+
 ### The year recap
 
 "Your 2026 on the wall" opens from the profile once a year has at least five climbs. In January it stays on the year that just ended.

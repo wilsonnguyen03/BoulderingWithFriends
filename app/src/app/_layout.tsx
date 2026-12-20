@@ -49,7 +49,7 @@ export default function RootLayout() {
             name="climb/[id]"
             options={{
               presentation: 'formSheet',
-              sheetAllowedDetents: [0.65],
+              sheetAllowedDetents: [0.65, 0.95], // The taller one leaves room to edit details.
               sheetGrabberVisible: true,
               sheetCornerRadius: 28,
             }}

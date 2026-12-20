@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# App source code. The repo root ignores every data/ folder, which is meant for the ML dataset.
+!/src/data/

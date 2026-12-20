@@ -14,6 +14,7 @@ import {
 import Animated, { useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DetailsFields } from '@/components/details-fields';
 import { tick } from '@/components/haptics';
 import { Hold } from '@/components/hold';
 import { scaleShapes, seedFrom } from '@/components/hold-shape';
@@ -22,6 +23,7 @@ import { Press } from '@/components/press';
 import { SamplePhoto } from '@/components/sample-photo';
 import { CAMPUS, NOT_YET, Stickers } from '@/components/stickers';
 import { SqueezeHold } from '@/components/squeeze-hold';
+import { countDetails, MESSAGE_LIMIT, type Details } from '@/data/details';
 import { difficultyAt, gradeSetsHoldColor } from '@/data/grades';
 import { useStore } from '@/data/store';
 import type { Result } from '@/data/types';
@@ -68,6 +70,8 @@ export function LogClimb() {
   const [result, setResult] = useState<Result>('sent');
   const [attempts, setAttempts] = useState(2);
   const [campus, setCampus] = useState(false);
+  const [details, setDetails] = useState<Details>({ styles: [] });
+  const [showDetails, setShowDetails] = useState(false);
   const [caption, setCaption] = useState('');
   const [hasPhoto, setHasPhoto] = useState(false);
   const [squeezing, setSqueezing] = useState(false);
@@ -135,11 +139,17 @@ export function LogClimb() {
       attempts,
       result,
       campus,
+      ...details,
       caption: caption.trim() || undefined,
       hasPhoto,
     });
     router.replace({ pathname: '/posted/[id]', params: { id } });
   };
+
+  // The details open below the fold, so bring them up once they have been laid out.
+  const body = useRef<ScrollViewInstance>(null);
+  const revealDetails = useRef(false);
+  const detailCount = countDetails(details);
 
   // Whatever is left after the controls, so the caption stays on screen on small phones.
   const holdSize = Math.max(
@@ -203,6 +213,12 @@ export function LogClimb() {
         </View>
 
         <ScrollView
+          ref={body}
+          onContentSizeChange={() => {
+            if (!revealDetails.current) return;
+            revealDetails.current = false;
+            body.current?.scrollToEnd({ animated: !reduced });
+          }}
           scrollEnabled={!squeezing}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -391,14 +407,44 @@ export function LogClimb() {
               <TextInput
                 value={caption}
                 onChangeText={setCaption}
-                placeholder={gym.rock ? 'Which boulder? (optional)' : 'How did it go? (optional)'}
+                placeholder={gym.rock ? 'Which boulder?' : 'How did it go?'}
                 placeholderTextColor={theme.soft}
-                accessibilityLabel="Caption, optional"
-                maxLength={140}
+                accessibilityLabel="Message, optional"
+                maxLength={MESSAGE_LIMIT}
+                multiline
+                rows={1}
+                submitBehavior="blurAndSubmit"
                 returnKeyType="done"
                 style={[styles.caption, { backgroundColor: theme.raised, color: theme.ink }]}
               />
+              <Press
+                accessibilityLabel={
+                  detailCount ? `Details, ${detailCount} added` : 'Details, optional'
+                }
+                accessibilityState={{ expanded: showDetails }}
+                onPress={() => {
+                  tick();
+                  revealDetails.current = !showDetails;
+                  setShowDetails(!showDetails);
+                }}
+                style={[
+                  styles.details,
+                  { backgroundColor: detailCount ? theme.ink : theme.raised },
+                ]}
+              >
+                <Text style={[styles.resultText, { color: detailCount ? theme.panel : theme.ink }]}>
+                  Details{detailCount ? ` ${detailCount}` : ''}
+                </Text>
+                <Icon
+                  name={showDetails ? 'up' : 'down'}
+                  color={detailCount ? theme.panel : theme.ink}
+                  size={16}
+                />
+              </Press>
             </View>
+            {showDetails && (
+              <DetailsFields value={details} gradeLabel={step.label} onChange={setDetails} />
+            )}
           </View>
         </ScrollView>
 
@@ -495,11 +541,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  details: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: 52,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+  },
   caption: {
     flex: 1,
     minHeight: 52,
+    maxHeight: 110,
     borderRadius: 10,
     paddingHorizontal: 14,
+    paddingVertical: 14,
     fontFamily: fonts.body,
     fontSize: 16,
   },
