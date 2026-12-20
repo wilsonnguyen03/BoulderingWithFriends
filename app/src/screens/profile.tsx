@@ -10,6 +10,7 @@ import { tick } from '@/components/haptics';
 import { Hold } from '@/components/hold';
 import { Icon } from '@/components/icon';
 import { Press } from '@/components/press';
+import { StartOver } from '@/components/start-over';
 import { TAB_BAR_SPACE } from '@/components/tab-bar';
 import { RECAP_MINIMUM, recapYear } from '@/data/recap';
 import { periodRange, periods, type Period } from '@/data/period';
@@ -132,7 +133,7 @@ export function Profile({ personId }: { personId: string }) {
 
       {mine && account === 'guest' && all.length > 0 && (
         <Press onPress={() => router.push('/sign-up')} style={styles.recap}>
-          <Text style={styles.recapText}>Make an account to save this</Text>
+          <Text style={styles.recapText}>Back up with an account</Text>
           <Icon name="right" color={holdColors.yellow.on} />
         </Press>
       )}
@@ -277,6 +278,7 @@ export function Profile({ personId }: { personId: string }) {
           </View>
         )}
       </View>
+      {mine && <StartOver />}
     </ScrollView>
   );
 }

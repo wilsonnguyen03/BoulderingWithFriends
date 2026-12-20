@@ -240,8 +240,18 @@ Grade, result and tries stay the whole job. A **Details** button beside the mess
 - Guests are asked to sign up when they share, follow or cheer. They only get the last three questions, then return to what they were doing.
 - **Log in is one page.** The hold above the form reacts: "Who?" for the email, "Shhh" for the password, "Nope" and a shake for a mistake, "Allez!" and off it jumps when you are in.
 - **Names** are checked for offensive words, including number swaps and spacing, and usernames also for names that could pass for BouldR staff. The server has to repeat these checks once accounts are real.
-- Accounts are a preview: nothing is checked, sent or saved. Logging in opens the sample climber, Mika. Signing up starts an empty wall.
+- Accounts are a preview: nothing is checked or sent. Logging in opens the sample climber, Mika. Signing up starts an empty wall.
 - Still to do when accounts are real: the official Apple and Google buttons, links to the terms and privacy policy, logging out and deleting the account. See `backend/SUPABASE_PLAN.md`.
+
+### Saved on the phone
+
+- Climbs, places, your profile, who you follow and your cheers are kept on the phone and survive closing the app. Each change saves as it happens, with no save button.
+- They live in a small SQLite database, one row per climb, so a damaged climb is skipped without taking the others with it. The web version uses the browser's storage instead, for trying things out.
+- Climb ids never repeat, even between phones, ready for uploading later.
+- If a save fails, a red banner stays up until it works. If the climbs cannot be read, the app stops and says so, because carrying on could write over them.
+- Closing the app during the first-time questions starts them again. Closing it between making an account and picking a username leaves you a guest.
+- **Start over**, under your wall, erases everything on the phone after asking once. It stands in for logging out until accounts are real.
+- Friends and their climbs are still samples, so they are made fresh each time.
 
 ### The year recap
 

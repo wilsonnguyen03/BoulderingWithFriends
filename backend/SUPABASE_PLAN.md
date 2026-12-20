@@ -1,6 +1,6 @@
 # Supabase plan
 
-A proposal. Nothing here is set up yet.
+Step 1 is built. Nothing is connected to Supabase yet.
 
 ## What changes for people
 
@@ -11,7 +11,7 @@ A proposal. Nothing here is set up yet.
 
 ## Two decisions
 
-**1. The phone saves first, Supabase second (recommended).** Every climb is written on the phone straight away and uploaded when there is a connection. Guests use the same storage, and their climbs upload when they make an account. The alternative is to save straight to Supabase. That is less work, but logging would fail without signal and guests would need separate handling.
+**1. The phone saves first, Supabase second (recommended).** Every climb is written on the phone straight away and uploaded when there is a connection. Guests use the same storage, and their climbs upload when they make an account. A small copy stays on the phone after uploading, so the wall still opens with no signal. Full-size photos can be removed from the app once they are uploaded. The alternative is to save straight to Supabase. That is less work, but logging would fail without signal and guests would need separate handling.
 
 **2. Email accounts first, Apple and Google later (recommended).** Email works in Expo Go on both iPhone and Android. Apple sign-in can be tried in Expo Go on an iPhone, but releasing it needs an Apple Developer account. Google's native sign-in should need a development build, which I will confirm at that step. If we offer Google, Apple requires us to offer Apple sign-in too, so they arrive together. Until then their buttons would be hidden.
 
@@ -42,7 +42,7 @@ No word list catches everything, so reporting a person also covers their name.
 
 Each step ends with something to try and review.
 
-1. **Save on the phone.** Climbs, gyms and your profile survive a reload. No Supabase needed.
+1. **Save on the phone (done).** Climbs, gyms and your profile survive a reload. No Supabase needed.
 2. **Project and tables.** The tables and rules above as migration files in `backend/`, with tests that one person cannot read or change another person's private climbs.
 3. **Email accounts.** Sign up, log in, reset password, log out, and delete your account and everything in it.
 4. **Upload and download.** Guest climbs move into the new account. Changes made offline catch up.
@@ -57,7 +57,7 @@ Each step ends with something to try and review.
 3. Keep the **secret** key and the database password to yourself. They must never go in the app, the repo or this chat.
 4. Before anyone outside your team signs up, choose an email sending service. Supabase's built-in one only delivers to members of your project's team, and only 2 messages an hour. It is enough for building and testing.
 
-Step 1 and the migration files for step 2 can be written before the project exists.
+The migration files for step 2 can be written before the project exists.
 
 ## Not included
 

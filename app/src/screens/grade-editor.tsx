@@ -183,7 +183,7 @@ export function GradeEditor({ id }: { id: string }) {
 
         {steps.length < MAX_STEPS && (
           <Press
-            onPress={() => setSteps([...steps, { id: newId('step'), label: NEW_GRADE }])}
+            onPress={() => setSteps([...steps, { id: newId(), label: NEW_GRADE }])}
             style={[styles.add, { borderColor: theme.ink }]}
           >
             <Text style={[styles.bold, { color: theme.ink }]}>Add a harder grade</Text>

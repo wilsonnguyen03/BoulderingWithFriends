@@ -82,7 +82,7 @@ export function AccountForm({ isNew, onDone, onMoment }: Props) {
         accessibilityLiveRegion="polite"
         style={[styles.note, { color: theme.ink, fontFamily: problem ? fonts.bold : fonts.body }]}
       >
-        {problem ?? 'Preview: nothing is saved. Make up a password.'}
+        {problem ?? 'Preview: not a real account yet. Make up a password.'}
       </Text>
       <BigButton label={isNew ? 'Create account' : 'Log in'} onPress={submit} />
     </View>

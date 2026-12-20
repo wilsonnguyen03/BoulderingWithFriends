@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { Loading } from '@/components/loading';
+import { NotSaved } from '@/components/storage-trouble';
 import { StoreProvider, useStore } from '@/data/store';
 import { useTheme } from '@/theme';
 
@@ -24,12 +25,18 @@ export default function RootLayout() {
       {ready && (
         <StoreProvider>
           <Screens />
+          <SaveWarning />
         </StoreProvider>
       )}
       {/* Covers the app only until it is ready, so it never adds a wait of its own. */}
       {!ready && <Loading onLayout={() => SplashScreen.hideAsync()} />}
     </GestureHandlerRootView>
   );
+}
+
+function SaveWarning() {
+  const { saveFailed, retrySave } = useStore();
+  return saveFailed && <NotSaved onRetry={retrySave} />;
 }
 
 function Screens() {

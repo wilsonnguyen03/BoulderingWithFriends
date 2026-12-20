@@ -1,7 +1,10 @@
-import { createContext, use, useState, type ReactNode } from 'react';
+import { createContext, use, useEffect, useRef, useState, type ReactNode } from 'react';
 
+import { CannotOpen } from '@/components/storage-trouble';
 import { newId, presets } from './grades';
+import { changedRows, fromRows, type Saved } from './saved';
 import { ME, sampleClimbs, sampleFollowing, sampleGyms, samplePeople } from './sample';
+import { eraseRows, readRows, writeRows } from './storage';
 import type { CheerId, Climb, Gym, Person } from './types';
 
 type NewClimb = Omit<Climb, 'id' | 'date' | 'personId' | 'cheers' | 'myCheers'>;
@@ -59,6 +62,11 @@ type Store = {
   undoFinish: (id: string) => void;
   updateGym: (id: string, change: Partial<Omit<Gym, 'id'>>) => void;
   addGym: () => string;
+  /** True while the latest changes are only in memory. */
+  saveFailed: boolean;
+  retrySave: () => void;
+  /** Erases everything on this phone and goes back to the first-time screens. */
+  startOver: () => void;
 };
 
 const [sampleMe, ...others] = samplePeople;
@@ -66,19 +74,88 @@ const newcomer: Person = { id: ME, name: '', color: 'orange', family: 'jug', bio
 
 const StoreContext = createContext<Store | null>(null);
 
-/** Placeholder data held in memory. Everything resets when the app reloads. */
+const newestFirst = (a: Climb, b: Climb) => b.date - a.date;
+
+function open(): Saved | null {
+  try {
+    return fromRows(readRows());
+  } catch (error) {
+    console.warn('Could not read the saved climbs', error);
+    return null;
+  }
+}
+
+/** Reads this phone's climbs before anything is drawn, so the wall never flashes up empty. */
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const [saved, setSaved] = useState(open);
+  if (!saved) return <CannotOpen onRetry={() => setSaved(open())} />;
+  return <OpenStore saved={saved}>{children}</OpenStore>;
+}
+
+/** Other people are still samples, so only what they were sent from this phone is restored. */
+function friendsClimbs(cheered: Record<string, CheerId[]> = {}) {
+  return sampleClimbs(Date.now())
+    .filter((climb) => climb.personId !== ME)
+    .map((climb) => {
+      const myCheers = cheered[climb.id] ?? [];
+      const counts = { ...climb.cheers };
+      myCheers.forEach((cheer) => (counts[cheer] += 1));
+      return { ...climb, myCheers, cheers: counts };
+    });
+}
+
+function OpenStore({ saved, children }: { saved: Saved; children: ReactNode }) {
+  const { profile } = saved;
   const [allClimbs, setClimbs] = useState(() =>
-    sampleClimbs(Date.now()).filter((climb) => climb.personId !== ME),
+    [...saved.climbs, ...friendsClimbs(profile?.cheered)].sort(newestFirst),
   );
-  const [account, setAccount] = useState<Account>('none');
-  const [setUp, setSetUp] = useState(false);
-  const [me, setMe] = useState(newcomer);
-  const [following, setFollowing] = useState<string[]>([]);
-  const [gyms, setGyms] = useState(sampleGyms);
-  const [currentGymId, setCurrentGym] = useState(sampleGyms[0].id);
-  const [sharing, setSharing] = useState(false);
+  const [account, setAccount] = useState<Account>(() => {
+    // Closing the app between making an account and picking a username leaves a guest.
+    if (profile?.account === 'member' && !profile.me.handle) return 'guest';
+    return profile?.account ?? 'none';
+  });
+  const [setUp, setSetUp] = useState(profile !== undefined);
+  const [me, setMe] = useState(profile?.me ?? newcomer);
+  const [following, setFollowing] = useState<string[]>(profile?.following ?? []);
+  const [gyms, setGyms] = useState(saved.gyms ?? sampleGyms);
+  const [currentGymId, setCurrentGym] = useState(profile?.currentGymId ?? sampleGyms[0].id);
+  const [sharing, setSharing] = useState(profile?.sharing ?? false);
   const [posted, setPosted] = useState({ flash: 0, sent: 0, project: 0 });
+
+  const onPhone = useRef(saved); // What is known to be written down.
+  const [saveFailed, setSaveFailed] = useState(false);
+  const save = () => {
+    const now: Saved = {
+      profile:
+        setUp && account !== 'none'
+          ? {
+              account,
+              me,
+              following,
+              sharing,
+              currentGymId,
+              cheered: Object.fromEntries(
+                allClimbs
+                  .filter((climb) => climb.personId !== ME && climb.myCheers.length > 0)
+                  .map((climb) => [climb.id, climb.myCheers]),
+              ),
+            }
+          : undefined,
+      gyms,
+      climbs: allClimbs.filter((climb) => climb.personId === ME),
+    };
+    try {
+      const changes = changedRows(onPhone.current, now);
+      if (changes.size > 0) writeRows(changes);
+      onPhone.current = now;
+      setSaveFailed(false);
+    } catch (error) {
+      // `onPhone` stays as it was, so the next save tries these changes again.
+      console.warn('Could not save', error);
+      setSaveFailed(true);
+    }
+  };
+  useEffect(save, [account, setUp, me, following, sharing, currentGymId, gyms, allClimbs]);
 
   const store: Store = {
     account,
@@ -89,7 +166,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     logIn: () => {
       if (account === 'member') return; // A second tap must not add the sample climbs twice.
       const samples = sampleClimbs(Date.now()).filter((climb) => climb.personId === ME);
-      setClimbs((all) => [...all, ...samples].sort((a, b) => b.date - a.date));
+      setClimbs((all) => [...all, ...samples].sort(newestFirst));
       setMe(sampleMe);
       setFollowing(sampleFollowing);
       setAccount('member');
@@ -124,7 +201,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     posted,
     setCurrentGym,
     addClimb: (climb) => {
-      const id = newId('climb');
+      const id = newId();
       const full: Climb = {
         ...climb,
         id,
@@ -164,19 +241,40 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const { notYet, ...rest } = climb;
       const back: Climb = { ...rest, ...notYet, result: 'project' };
       setClimbs((all) =>
-        [back, ...all.filter((other) => other.id !== id)].sort((a, b) => b.date - a.date),
+        [back, ...all.filter((other) => other.id !== id)].sort(newestFirst),
       );
       setPosted((counts) => ({ ...counts, sent: Math.max(0, counts.sent - 1) }));
     },
     updateGym: (id, change) =>
       setGyms((all) => all.map((gym) => (gym.id === id ? { ...gym, ...change } : gym))),
     addGym: () => {
-      const id = newId('gym');
+      const id = newId();
       setGyms((all) => [
         ...all,
         { id, name: 'New place', steps: presets.colours.steps(), holdsMatchGrade: true },
       ]);
       return id;
+    },
+    saveFailed,
+    retrySave: save,
+    startOver: () => {
+      try {
+        eraseRows();
+      } catch (error) {
+        console.warn('Could not erase', error);
+        setSaveFailed(true);
+        return;
+      }
+      onPhone.current = { climbs: [] };
+      setClimbs(friendsClimbs());
+      setAccount('none');
+      setSetUp(false);
+      setMe(newcomer);
+      setFollowing([]);
+      setGyms(sampleGyms);
+      setCurrentGym(sampleGyms[0].id);
+      setSharing(false);
+      setPosted({ flash: 0, sent: 0, project: 0 });
     },
   };
 
