@@ -1,5 +1,5 @@
 import { holdColors, type HoldColorId } from '@/theme';
-import type { GradeStep, Gym } from './types';
+import type { GradeStep } from './types';
 
 let nextId = 0;
 export const newId = (prefix: string) => `${prefix}-${++nextId}`;
@@ -39,6 +39,3 @@ export const presets = {
 /** 0 for a gym's easiest grade, 1 for its hardest. Drives the hold's shape. */
 export const difficultyAt = (index: number, count: number) =>
   count < 2 ? 0 : Math.min(1, Math.max(0, index / (count - 1)));
-
-export const gradeSetsHoldColor = (gym: Gym) =>
-  !gym.rock && gym.holdsMatchGrade && gym.steps.every((step) => step.colorId);

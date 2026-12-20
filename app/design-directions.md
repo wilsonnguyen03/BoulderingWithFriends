@@ -188,7 +188,7 @@ Choose **Fresh Ink** if sharing matters most, or **Noodle** if you want the most
 Each gym has its own ordered list of grades, easiest first. A grade is a name with an optional colour, so one system covers colour circuits, V grades, numbers, or a mix such as "Pink" followed by "Comp".
 
 - **Hold shape leans on position in the list, loosely.** See "Hold shapes" below.
-- **Two kinds of colour gym.** If the holds match the grade colour, picking the grade is enough. If the gym tags grades separately, the hold colour is asked for too.
+- **Two kinds of colour gym.** If the holds match the grade colour, picking the grade is enough. If the gym tags grades separately, the log screen still asks only for the grade colour, and a different hold colour can be added under Details. Gyms without coloured grades get one row, labelled "Hold colour".
 - **No comparing across gyms.** Blue at one gym is not blue at another, so "hardest" and "new best" are per gym and nothing is converted to V grades.
 - **Old climbs keep the grade they were logged with**, even if the gym's list is edited later.
 - **Presets are starting points.** The sample colour orders are placeholders, not any real gym's grading.

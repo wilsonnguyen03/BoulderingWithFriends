@@ -24,7 +24,7 @@ import { SamplePhoto } from '@/components/sample-photo';
 import { CAMPUS, NOT_YET, Stickers } from '@/components/stickers';
 import { SqueezeHold } from '@/components/squeeze-hold';
 import { countDetails, MESSAGE_LIMIT, type Details } from '@/data/details';
-import { difficultyAt, gradeSetsHoldColor } from '@/data/grades';
+import { difficultyAt } from '@/data/grades';
 import { useStore } from '@/data/store';
 import type { Result } from '@/data/types';
 import {
@@ -57,11 +57,17 @@ export function LogClimb() {
   const index = Math.min(gym.steps.length - 1, pickedByGym[gym.id] ?? Math.max(0, lastIndex));
   const step = gym.steps[index];
 
-  const [pickedColor, setPickedColor] = useState<HoldColorId>(
-    last && !isRock(last.holdColor) ? last.holdColor : 'blue',
-  );
-  const colorIsGrade = gradeSetsHoldColor(gym);
-  const color = gym.rock ?? (colorIsGrade && step.colorId ? step.colorId : pickedColor);
+  // A coloured grade is the only colour worth asking for. Otherwise (V grades, numbers) ask for
+  // the hold colour, starting from the last one used here.
+  const [pickedColors, setPickedColors] = useState<Record<string, HoldColorId | undefined>>({});
+  const picked = pickedColors[gym.id];
+  const asksHoldColor = !gym.rock && !step.colorId;
+  // Some gyms tag grades with one colour and set on another. That goes under Details.
+  const canDiffer = !gym.rock && !!step.colorId && !gym.holdsMatchGrade;
+  const lastColor = last && !isRock(last.holdColor) ? last.holdColor : 'blue';
+  const color =
+    gym.rock ??
+    (asksHoldColor ? (picked ?? lastColor) : (canDiffer && picked) || step.colorId || lastColor);
 
   // A fresh set of shapes for every log, so two blues never look quite the same.
   const [shuffle] = useState(climbs.length * 3);
@@ -149,12 +155,57 @@ export function LogClimb() {
   // The details open below the fold, so bring them up once they have been laid out.
   const body = useRef<ScrollViewInstance>(null);
   const revealDetails = useRef(false);
-  const detailCount = countDetails(details);
+  const detailCount = countDetails(details) + (canDiffer && picked ? 1 : 0);
+
+  const colorRow = (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      style={styles.row}
+      contentContainerStyle={styles.rowContent}
+    >
+      {holdColorIds.map((id) => (
+        <Press
+          key={id}
+          accessibilityLabel={`${holdColors[id].name} holds`}
+          accessibilityState={{ selected: id === color }}
+          onPress={() => {
+            tick();
+            // On a tagged gym, tapping the chosen colour goes back to matching the grade.
+            const same = id === picked || id === step.colorId;
+            const next = !asksHoldColor && same ? undefined : id;
+            setPickedColors((all) => ({ ...all, [gym.id]: next }));
+          }}
+          style={[
+            styles.color,
+            { backgroundColor: id === color ? holdColors[id].face : theme.raised },
+          ]}
+        >
+          {id !== color && (
+            <View
+              style={[
+                styles.dot,
+                { backgroundColor: holdColors[id].face, borderColor: theme.soft },
+              ]}
+            />
+          )}
+          <Text style={[styles.small, { color: id === color ? holdColors[id].on : theme.ink }]}>
+            {holdColors[id].name}
+          </Text>
+        </Press>
+      ))}
+    </ScrollView>
+  );
 
   // Whatever is left after the controls, so the caption stays on screen on small phones.
   const holdSize = Math.max(
     170,
-    Math.min(width * 0.8, height - insets.top - insets.bottom - 490, 340),
+    Math.min(
+      width * 0.8,
+      height - insets.top - insets.bottom - 490 - (asksHoldColor ? 24 : 0),
+      340,
+    ),
   );
 
   return (
@@ -297,44 +348,13 @@ export function LogClimb() {
             })}
           </ScrollView>
 
-          {!colorIsGrade && !gym.rock && (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              style={styles.row}
-              contentContainerStyle={styles.rowContent}
-            >
-              {holdColorIds.map((id) => (
-                <Press
-                  key={id}
-                  accessibilityLabel={`${holdColors[id].name} holds`}
-                  accessibilityState={{ selected: id === color }}
-                  onPress={() => {
-                    tick();
-                    setPickedColor(id);
-                  }}
-                  style={[
-                    styles.color,
-                    { backgroundColor: id === color ? holdColors[id].face : theme.raised },
-                  ]}
-                >
-                  {id !== color && (
-                    <View
-                      style={[
-                        styles.dot,
-                        { backgroundColor: holdColors[id].face, borderColor: theme.soft },
-                      ]}
-                    />
-                  )}
-                  <Text
-                    style={[styles.small, { color: id === color ? holdColors[id].on : theme.ink }]}
-                  >
-                    {holdColors[id].name}
-                  </Text>
-                </Press>
-              ))}
-            </ScrollView>
+          {asksHoldColor && (
+            <View style={styles.holdColor}>
+              <Text style={[styles.small, styles.holdColorLabel, { color: theme.ink }]}>
+                Hold colour
+              </Text>
+              {colorRow}
+            </View>
           )}
 
           <View style={styles.padded}>
@@ -433,7 +453,7 @@ export function LogClimb() {
                 ]}
               >
                 <Text style={[styles.resultText, { color: detailCount ? theme.panel : theme.ink }]}>
-                  Details{detailCount ? ` ${detailCount}` : ''}
+                  Details
                 </Text>
                 <Icon
                   name={showDetails ? 'up' : 'down'}
@@ -443,7 +463,17 @@ export function LogClimb() {
               </Press>
             </View>
             {showDetails && (
-              <DetailsFields value={details} gradeLabel={step.label} onChange={setDetails} />
+              <>
+                <DetailsFields value={details} gradeLabel={step.label} onChange={setDetails} />
+                {canDiffer && (
+                  <View style={{ gap: 8 }}>
+                    <Text style={[styles.question, { color: theme.ink }]}>
+                      Holds a different colour to the tag?
+                    </Text>
+                    <View style={{ marginHorizontal: -16 }}>{colorRow}</View>
+                  </View>
+                )}
+              </>
             )}
           </View>
         </ScrollView>
@@ -503,6 +533,9 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   small: { fontFamily: fonts.bold, fontSize: 13 },
+  holdColor: { gap: 6 },
+  holdColorLabel: { textAlign: 'center' },
+  question: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26 },
   color: {
     flexDirection: 'row',
     alignItems: 'center',
