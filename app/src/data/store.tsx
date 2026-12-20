@@ -6,7 +6,36 @@ import type { CheerId, Climb, Gym, Person } from './types';
 
 type NewClimb = Omit<Climb, 'id' | 'date' | 'personId' | 'cheers' | 'myCheers'>;
 
+/** `none` has not chosen yet, `guest` climbs without an account. */
+export type Account = 'none' | 'guest' | 'member';
+
+type ClimbChange = Partial<
+  Pick<
+    Climb,
+    | 'styles'
+    | 'feel'
+    | 'caption'
+    | 'attempts'
+    | 'grade'
+    | 'holdColor'
+    | 'shape'
+    | 'result'
+    | 'campus'
+  >
+>;
+
 type Store = {
+  account: Account;
+  /** True once the first-time questions are done. Opens the rest of the app. */
+  setUp: boolean;
+  finishSetup: () => void;
+  continueAsGuest: () => void;
+  /** Placeholders until accounts are real. Signing up starts an empty wall. */
+  signUp: () => void;
+  /** Opens the sample climber's wall, keeping anything already logged as a guest. */
+  logIn: () => void;
+  me: Person;
+  updateMe: (change: Partial<Omit<Person, 'id'>>) => void;
   allClimbs: Climb[]; // everyone's, newest first
   climbs: Climb[]; // mine
   people: Person[];
@@ -22,7 +51,8 @@ type Store = {
   posted: { flash: number; sent: number; project: number };
   setCurrentGym: (id: string) => void;
   addClimb: (climb: NewClimb) => string;
-  updateClimb: (id: string, change: Partial<Pick<Climb, 'styles' | 'feel' | 'caption' | 'attempts'>>) => void;
+  updateClimb: (id: string, change: ClimbChange) => void;
+  deleteClimb: (id: string) => void;
   /** Turns a "Not yet" into a send, and counts it as climbed today. */
   finishClimb: (id: string, attempts: number) => void;
   /** Puts a finished climb back to "Not yet", on its old day with its old tries. */
@@ -31,21 +61,45 @@ type Store = {
   addGym: () => string;
 };
 
+const [sampleMe, ...others] = samplePeople;
+const newcomer: Person = { id: ME, name: '', color: 'orange', family: 'jug', bio: '' };
+
 const StoreContext = createContext<Store | null>(null);
 
 /** Placeholder data held in memory. Everything resets when the app reloads. */
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [allClimbs, setClimbs] = useState(() => sampleClimbs(Date.now()));
-  const [following, setFollowing] = useState(sampleFollowing);
+  const [allClimbs, setClimbs] = useState(() =>
+    sampleClimbs(Date.now()).filter((climb) => climb.personId !== ME),
+  );
+  const [account, setAccount] = useState<Account>('none');
+  const [setUp, setSetUp] = useState(false);
+  const [me, setMe] = useState(newcomer);
+  const [following, setFollowing] = useState<string[]>([]);
   const [gyms, setGyms] = useState(sampleGyms);
   const [currentGymId, setCurrentGym] = useState(sampleGyms[0].id);
   const [sharing, setSharing] = useState(false);
   const [posted, setPosted] = useState({ flash: 0, sent: 0, project: 0 });
 
   const store: Store = {
+    account,
+    setUp,
+    finishSetup: () => setSetUp(true),
+    continueAsGuest: () => setAccount('guest'),
+    signUp: () => setAccount('member'),
+    logIn: () => {
+      if (account === 'member') return; // A second tap must not add the sample climbs twice.
+      const samples = sampleClimbs(Date.now()).filter((climb) => climb.personId === ME);
+      setClimbs((all) => [...all, ...samples].sort((a, b) => b.date - a.date));
+      setMe(sampleMe);
+      setFollowing(sampleFollowing);
+      setAccount('member');
+      setSetUp(true);
+    },
+    me,
+    updateMe: (change) => setMe((before) => ({ ...before, ...change })),
     allClimbs,
     climbs: allClimbs.filter((climb) => climb.personId === ME),
-    people: samplePeople,
+    people: [me, ...others],
     following,
     toggleFollow: (personId) =>
       setFollowing((all) =>
@@ -89,6 +143,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           climb.id === id && climb.personId === ME ? { ...climb, ...change } : climb,
         ),
       ),
+    deleteClimb: (id) =>
+      setClimbs((all) => all.filter((climb) => climb.id !== id || climb.personId !== ME)),
     finishClimb: (id, attempts) => {
       const climb = allClimbs.find((other) => other.id === id);
       if (!climb || climb.personId !== ME || climb.result !== 'project') return;

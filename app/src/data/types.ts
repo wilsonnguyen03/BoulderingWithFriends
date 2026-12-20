@@ -57,6 +57,8 @@ export type Climb = {
 export type Person = {
   id: string;
   name: string;
+  /** Unique username. Missing until someone has an account. */
+  handle?: string;
   color: HoldColorId;
   family: HoldShape['family'];
   bio: string;

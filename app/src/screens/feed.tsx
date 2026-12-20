@@ -16,6 +16,7 @@ import { Press } from '@/components/press';
 import { SamplePhoto } from '@/components/sample-photo';
 import { Stickers } from '@/components/stickers';
 import { TAB_BAR_SPACE } from '@/components/tab-bar';
+import { useNeedsAccount } from '@/components/use-needs-account';
 import { describeDetails } from '@/data/details';
 import { timeAgo } from '@/data/period';
 import { ME } from '@/data/sample';
@@ -153,7 +154,8 @@ function Post({ climb }: { climb: Climb }) {
 
 function Cheer({ id, climb }: { id: CheerId; climb: Climb }) {
   const theme = useTheme();
-  const { toggleCheer } = useStore();
+  const { account, toggleCheer } = useStore();
+  const needsAccount = useNeedsAccount();
   const on = climb.myCheers.includes(id);
   const count = climb.cheers[id];
   const pop = useSharedValue(0);
@@ -164,7 +166,7 @@ function Cheer({ id, climb }: { id: CheerId; climb: Climb }) {
 
   const press = () => {
     tick();
-    if (!on) {
+    if (!on && account === 'member') {
       pop.set(
         withSequence(
           withSpring(1, { duration: 140, dampingRatio: 1 }),
@@ -172,7 +174,7 @@ function Cheer({ id, climb }: { id: CheerId; climb: Climb }) {
         ),
       );
     }
-    toggleCheer(climb.id, id);
+    needsAccount(() => toggleCheer(climb.id, id));
   };
 
   return (

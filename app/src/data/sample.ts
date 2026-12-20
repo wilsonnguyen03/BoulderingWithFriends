@@ -21,12 +21,12 @@ export const sampleGyms: Gym[] = [
 ];
 
 export const samplePeople: Person[] = [
-  { id: ME, name: 'Mika', color: 'orange', family: 'ear', bio: 'Slab apologist.' },
-  { id: 'jun', name: 'Jun', color: 'blue', family: 'jug', bio: 'Here for the post-climb dumplings.' },
-  { id: 'tess', name: 'Tess', color: 'pink', family: 'horn', bio: 'Will flash your project. Sorry.' },
-  { id: 'omar', name: 'Omar', color: 'green', family: 'wedge', bio: 'Rock over plastic.' },
-  { id: 'priya', name: 'Priya', color: 'purple', family: 'pocket', bio: 'Strong fingers, weak excuses.' },
-  { id: 'lachie', name: 'Lachie', color: 'yellow', family: 'jug', bio: 'Professional faller.' },
+  { id: ME, name: 'Mika', handle: 'mika', color: 'orange', family: 'ear', bio: 'Slab apologist.' },
+  { id: 'jun', name: 'Jun', handle: 'jun', color: 'blue', family: 'jug', bio: 'Here for the post-climb dumplings.' },
+  { id: 'tess', name: 'Tess', handle: 'tess', color: 'pink', family: 'horn', bio: 'Will flash your project. Sorry.' },
+  { id: 'omar', name: 'Omar', handle: 'omar', color: 'green', family: 'wedge', bio: 'Rock over plastic.' },
+  { id: 'priya', name: 'Priya', handle: 'priya', color: 'purple', family: 'pocket', bio: 'Strong fingers, weak excuses.' },
+  { id: 'lachie', name: 'Lachie', handle: 'lachie', color: 'yellow', family: 'jug', bio: 'Professional faller.' },
 ];
 
 export const sampleFollowing = ['jun', 'tess', 'omar'];

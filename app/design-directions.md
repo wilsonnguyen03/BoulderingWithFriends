@@ -226,6 +226,19 @@ Your profile is your wall for **today, this week or this month**, with arrows to
 
 Grade, result and tries stay the whole job. A **Details** button beside the message opens two optional questions: what kind of climb it was (crimps, dyno, slab and so on, as many as apply) and whether it felt easier, about right or harder than its grade. Messages can be up to 280 characters. Anything skipped can be added later from the climb's own page.
 
+### Fixing and deleting
+
+**Edit climb** on your own climb's page corrects its grade, hold colour, result, tries and campus, as well as its details. A corrected climb keeps its day, unlike finishing a "Not yet". **Delete climb** sits at the bottom of the same form and asks once before deleting.
+
+### First time in
+
+- **Loading:** one hold being squeezed, shown only while the app gets ready. It never adds a wait.
+- **Welcome:** the name, and a hold to squeeze that gets grumpier as it gets harder.
+- **Account:** Apple, Google or email. It can be skipped. Guests can log climbs, and are asked to sign up when they share, follow or cheer, then return to what they were doing.
+- **Setup:** pick your own hold and name, then your gym, then people to follow. It ends on the log screen.
+- Accounts are a preview: nothing is checked, sent or saved. Logging in opens the sample climber, Mika. Signing up starts an empty wall.
+- Still to do when accounts are real: the official Apple and Google buttons, links to the terms and privacy policy, logging out and deleting the account.
+
 ### The year recap
 
 "Your 2026 on the wall" opens from the profile once a year has at least five climbs. In January it stays on the year that just ended.

@@ -1,16 +1,13 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Press } from '@/components/press';
-import { ScaleRow } from '@/components/scale-row';
-import { useStore } from '@/data/store';
-import { fonts, holdColors, useTheme } from '@/theme';
+import { GymList } from '@/components/gym-list';
+import { fonts, useTheme } from '@/theme';
 
 export function GymPicker() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { gyms, currentGym, setCurrentGym, addGym } = useStore();
 
   return (
     <ScrollView
@@ -21,49 +18,7 @@ export function GymPicker() {
       ]}
     >
       <Text style={[styles.title, { color: theme.ink }]}>Where are you climbing?</Text>
-      {gyms.map((gym) => {
-        const selected = gym.id === currentGym.id;
-        return (
-          <View
-            key={gym.id}
-            style={[
-              styles.gym,
-              { backgroundColor: theme.raised, borderColor: selected ? theme.ink : theme.raised },
-            ]}
-          >
-            <Press
-              accessibilityLabel={`Climb at ${gym.name}`}
-              accessibilityState={{ selected }}
-              onPress={() => {
-                setCurrentGym(gym.id);
-                router.back();
-              }}
-              style={styles.pick}
-            >
-              <Text style={[styles.name, { color: theme.ink }]}>{gym.name}</Text>
-              <ScaleRow gym={gym} />
-              <Text style={[styles.text, { color: theme.soft }]}>
-                {gym.rock ? `Outdoors on ${holdColors[gym.rock].name.toLowerCase()}, ` : ''}
-                {gym.steps[0].label} to {gym.steps[gym.steps.length - 1].label}
-              </Text>
-            </Press>
-            <Press
-              accessibilityLabel={`Edit grades at ${gym.name}`}
-              onPress={() => router.push({ pathname: '/gyms/[id]', params: { id: gym.id } })}
-              outerStyle={{ alignSelf: 'flex-start' }}
-              style={styles.edit}
-            >
-              <Text style={[styles.editText, { color: theme.ink }]}>Edit grades</Text>
-            </Press>
-          </View>
-        );
-      })}
-      <Press
-        onPress={() => router.push({ pathname: '/gyms/[id]', params: { id: addGym() } })}
-        style={[styles.add, { borderColor: theme.ink }]}
-      >
-        <Text style={[styles.name, { color: theme.ink }]}>Add a gym or crag</Text>
-      </Press>
+      <GymList onPick={() => router.back()} />
     </ScrollView>
   );
 }
@@ -71,18 +26,4 @@ export function GymPicker() {
 const styles = StyleSheet.create({
   body: { paddingHorizontal: 16, gap: 12 },
   title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38, marginBottom: 6 },
-  gym: { borderRadius: 18, borderWidth: 3 },
-  pick: { padding: 14, paddingBottom: 2, gap: 4 },
-  name: { fontFamily: fonts.display, fontSize: 21 },
-  text: { fontFamily: fonts.body, fontSize: 15 },
-  edit: { minHeight: 44, paddingHorizontal: 14, justifyContent: 'center' },
-  editText: { fontFamily: fonts.bold, fontSize: 15, textDecorationLine: 'underline' },
-  add: {
-    minHeight: 58,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });

@@ -1,23 +1,35 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useRef, useState } from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 
 import { DetailsFields } from '@/components/details-fields';
 import { FinishClimb } from '@/components/finish-climb';
+import { FixClimb } from '@/components/fix-climb';
 import { Hold } from '@/components/hold';
 import { Press } from '@/components/press';
 import { SamplePhoto } from '@/components/sample-photo';
 import { Stickers } from '@/components/stickers';
-import { countDetails, describeDetails, MESSAGE_LIMIT } from '@/data/details';
+import { describeDetails, MESSAGE_LIMIT } from '@/data/details';
 import { ME } from '@/data/sample';
 import { useStore } from '@/data/store';
+import type { Climb } from '@/data/types';
 import { fonts, holdColors, roomTint, useTheme } from '@/theme';
 
 export function ClimbDetail({ id }: { id: string }) {
   const theme = useTheme();
-  const { allClimbs, gyms, people, updateClimb, finishClimb, undoFinish } = useStore();
+  const { allClimbs, gyms, people, updateClimb, deleteClimb, finishClimb, undoFinish } = useStore();
   const [editing, setEditing] = useState(false);
-  const climb = allClimbs.find((other) => other.id === id);
+  const page = useRef<ScrollViewInstance>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [deleted, setDeleted] = useState<Climb>(); // Still drawn while the sheet slides away.
+  const climb = allClimbs.find((other) => other.id === id) ?? deleted;
   if (!climb) return null;
 
   const person = climb.personId === ME ? undefined : people.find((p) => p.id === climb.personId);
@@ -37,10 +49,10 @@ export function ClimbDetail({ id }: { id: string }) {
   }[climb.result];
 
   const details = describeDetails(climb);
-  const hasDetails = countDetails(climb) > 0 || !!climb.caption;
 
   return (
     <ScrollView
+      ref={page}
       automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
       style={{ flex: 1, backgroundColor: roomTint(theme, climb.holdColor) }}
@@ -91,6 +103,7 @@ export function ClimbDetail({ id }: { id: string }) {
       )}
       {editing && (
         <View style={styles.form}>
+          <FixClimb climb={climb} gym={gym} />
           <DetailsFields
             value={{ styles: climb.styles, feel: climb.feel }}
             gradeLabel={climb.grade.label}
@@ -118,15 +131,53 @@ export function ClimbDetail({ id }: { id: string }) {
         <Press
           onPress={() => {
             if (editing) updateClimb(climb.id, { caption: climb.caption?.trim() || undefined });
+            setConfirming(false);
             setEditing(!editing);
           }}
           style={[styles.edit, { backgroundColor: editing ? theme.ink : theme.raised }]}
         >
           <Text style={[styles.editText, { color: editing ? theme.panel : theme.ink }]}>
-            {editing ? 'Done' : hasDetails ? 'Edit details' : 'Add details'}
+            {editing ? 'Done' : 'Edit climb'}
           </Text>
         </Press>
       )}
+      {editing &&
+        (confirming ? (
+          <View
+            onLayout={() => page.current?.scrollToEnd({ animated: false })}
+            style={styles.confirm}
+          >
+            <Text style={[styles.text, { color: theme.ink }]}>
+              Delete this climb? You can’t get it back.
+            </Text>
+            <View style={styles.choices}>
+              <Press
+                outerStyle={{ flex: 1 }}
+                onPress={() => setConfirming(false)}
+                style={[styles.choice, { backgroundColor: theme.raised }]}
+              >
+                <Text style={[styles.editText, { color: theme.ink }]}>Keep it</Text>
+              </Press>
+              <Press
+                outerStyle={{ flex: 1 }}
+                accessibilityLabel="Delete climb for good"
+                onPress={() => {
+                  if (deleted) return;
+                  setDeleted(climb);
+                  router.back();
+                  deleteClimb(climb.id);
+                }}
+                style={[styles.choice, { backgroundColor: holdColors.red.side }]}
+              >
+                <Text style={[styles.editText, { color: holdColors.red.on }]}>Delete</Text>
+              </Press>
+            </View>
+          </View>
+        ) : (
+          <Press onPress={() => setConfirming(true)} style={styles.undo}>
+            <Text style={[styles.undoText, { color: theme.ink }]}>Delete climb</Text>
+          </Press>
+        ))}
     </ScrollView>
   );
 }
@@ -157,6 +208,9 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     justifyContent: 'center',
   },
+  confirm: { alignSelf: 'stretch', gap: 10, marginTop: 14 },
+  choices: { flexDirection: 'row', gap: 8 },
+  choice: { minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   undo: { minHeight: 44, marginTop: 8, justifyContent: 'center' },
   undoText: { fontFamily: fonts.bold, fontSize: 15, textDecorationLine: 'underline' },
   editText: { fontFamily: fonts.bold, fontSize: 16 },

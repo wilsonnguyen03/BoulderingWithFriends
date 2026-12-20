@@ -4,64 +4,83 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { StoreProvider } from '@/data/store';
+import { Loading } from '@/components/loading';
+import { StoreProvider, useStore } from '@/data/store';
 import { useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const theme = useTheme();
-  const reduced = useReducedMotion();
   const [loaded, error] = useFonts({ BagelFatOne_400Regular, Figtree_500Medium, Figtree_700Bold });
   const ready = loaded || error !== null;
 
-  useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
-  }, [ready]);
-
-  if (!ready) return null;
-
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.panel }}>
-      <StoreProvider>
-        <StatusBar style={theme.dark ? 'light' : 'dark'} />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: theme.panel },
-            animation: reduced ? 'fade' : 'default',
-          }}
-        >
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen
-            name="log"
-            options={{ presentation: 'fullScreenModal', animation: reduced ? 'fade' : 'slide_from_bottom' }}
-          />
-          <Stack.Screen
-            name="posted/[id]"
-            options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }}
-          />
-          <Stack.Screen
-            name="climb/[id]"
-            options={{
-              presentation: 'formSheet',
-              sheetAllowedDetents: [0.65, 0.95], // The taller one leaves room to edit details.
-              sheetGrabberVisible: true,
-              sheetCornerRadius: 28,
-            }}
-          />
-          <Stack.Screen
-            name="recap"
-            options={{ presentation: 'fullScreenModal', animation: 'fade' }}
-          />
-          <Stack.Screen name="gyms/index" options={{ presentation: 'fullScreenModal' }} />
-          <Stack.Screen name="gyms/[id]" options={{ presentation: 'fullScreenModal' }} />
-        </Stack>
-      </StoreProvider>
+      <StatusBar style={theme.dark ? 'light' : 'dark'} />
+      {ready && (
+        <StoreProvider>
+          <Screens />
+        </StoreProvider>
+      )}
+      {/* Covers the app only until it is ready, so it never adds a wait of its own. */}
+      {!ready && <Loading onLayout={() => SplashScreen.hideAsync()} />}
     </GestureHandlerRootView>
+  );
+}
+
+function Screens() {
+  const theme = useTheme();
+  const reduced = useReducedMotion();
+  const { account, setUp } = useStore();
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: theme.panel },
+        animation: reduced ? 'fade' : 'default',
+      }}
+    >
+      <Stack.Protected guard={!setUp} redirectTo="(tabs)">
+        <Stack.Screen name="welcome" />
+      </Stack.Protected>
+      <Stack.Protected guard={setUp} redirectTo="welcome">
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="log"
+          options={{ presentation: 'fullScreenModal', animation: reduced ? 'fade' : 'slide_from_bottom' }}
+        />
+        <Stack.Screen
+          name="posted/[id]"
+          options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }}
+        />
+        <Stack.Screen
+          name="climb/[id]"
+          options={{
+            presentation: 'formSheet',
+            sheetAllowedDetents: [0.65, 0.95], // The taller one leaves room to edit details.
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 28,
+          }}
+        />
+        <Stack.Screen
+          name="recap"
+          options={{ presentation: 'fullScreenModal', animation: 'fade' }}
+        />
+        <Stack.Screen name="climber/[id]" />
+        <Stack.Screen name="people" />
+      </Stack.Protected>
+      <Stack.Screen name="sign-up" />
+      <Stack.Screen name="log-in" />
+      <Stack.Screen name="forgot-password" />
+      <Stack.Protected guard={account !== 'none'} redirectTo="welcome">
+        <Stack.Screen name="setup" options={{ gestureEnabled: false }} />
+      </Stack.Protected>
+      <Stack.Screen name="gyms/index" options={{ presentation: 'fullScreenModal' }} />
+      <Stack.Screen name="gyms/[id]" options={{ presentation: 'fullScreenModal' }} />
+    </Stack>
   );
 }

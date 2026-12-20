@@ -14,40 +14,37 @@ import {
 import Animated, { useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ColorRow } from '@/components/color-row';
 import { DetailsFields } from '@/components/details-fields';
 import { tick } from '@/components/haptics';
 import { Hold } from '@/components/hold';
 import { scaleShapes, seedFrom } from '@/components/hold-shape';
 import { Icon } from '@/components/icon';
 import { Press } from '@/components/press';
+import { ResultPicker } from '@/components/result-picker';
 import { SamplePhoto } from '@/components/sample-photo';
-import { CAMPUS, NOT_YET, Stickers } from '@/components/stickers';
+import { CAMPUS, Stickers } from '@/components/stickers';
 import { SqueezeHold } from '@/components/squeeze-hold';
+import { useNeedsAccount } from '@/components/use-needs-account';
 import { countDetails, MESSAGE_LIMIT, type Details } from '@/data/details';
 import { difficultyAt } from '@/data/grades';
+import { withAttempts, withResult, type Outcome } from '@/data/outcome';
 import { useStore } from '@/data/store';
 import type { Result } from '@/data/types';
 import {
   fonts,
-  holdColorIds,
-  holdColors,
   isRock,
   roomTint,
   useTheme,
   type HoldColorId,
 } from '@/theme';
 
-const results: { id: Result; label: string }[] = [
-  { id: 'flash', label: 'Flashed' },
-  { id: 'sent', label: 'Sent' },
-  { id: 'project', label: NOT_YET },
-];
-
 export function LogClimb() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const reduced = useReducedMotion();
+  const needsAccount = useNeedsAccount();
   const { climbs, currentGym: gym, addClimb, sharing, setSharing } = useStore();
 
   // Start from the last climb here: most people log several similar climbs in a row.
@@ -118,19 +115,14 @@ export function LogClimb() {
     setIndex(next);
   };
 
-  // A send in one go is a flash, so result and attempts keep each other honest.
-  const chooseResult = (next: Result) => {
+  const set = (next: Outcome) => {
     tick();
-    setResult(next);
-    if (next === 'flash') setAttempts(1);
-    if (next === 'sent') setAttempts((n) => Math.max(2, n));
+    setResult(next.result);
+    setAttempts(next.attempts);
   };
   const changeAttempts = (by: number) => {
-    const next = Math.min(99, Math.max(1, attempts + by));
-    if (next === attempts) return;
-    tick();
-    setAttempts(next);
-    if (result !== 'project') setResult(next === 1 ? 'flash' : 'sent');
+    const next = withAttempts({ result, attempts }, attempts + by);
+    if (next.attempts !== attempts) set(next);
   };
 
   const post = () => {
@@ -158,44 +150,15 @@ export function LogClimb() {
   const detailCount = countDetails(details) + (canDiffer && picked ? 1 : 0);
 
   const colorRow = (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      style={styles.row}
-      contentContainerStyle={styles.rowContent}
-    >
-      {holdColorIds.map((id) => (
-        <Press
-          key={id}
-          accessibilityLabel={`${holdColors[id].name} holds`}
-          accessibilityState={{ selected: id === color }}
-          onPress={() => {
-            tick();
-            // On a tagged gym, tapping the chosen colour goes back to matching the grade.
-            const same = id === picked || id === step.colorId;
-            const next = !asksHoldColor && same ? undefined : id;
-            setPickedColors((all) => ({ ...all, [gym.id]: next }));
-          }}
-          style={[
-            styles.color,
-            { backgroundColor: id === color ? holdColors[id].face : theme.raised },
-          ]}
-        >
-          {id !== color && (
-            <View
-              style={[
-                styles.dot,
-                { backgroundColor: holdColors[id].face, borderColor: theme.soft },
-              ]}
-            />
-          )}
-          <Text style={[styles.small, { color: id === color ? holdColors[id].on : theme.ink }]}>
-            {holdColors[id].name}
-          </Text>
-        </Press>
-      ))}
-    </ScrollView>
+    <ColorRow
+      value={color}
+      onChange={(id) => {
+        // On a tagged gym, tapping the chosen colour goes back to matching the grade.
+        const same = id === picked || id === step.colorId;
+        const next = !asksHoldColor && same ? undefined : id;
+        setPickedColors((all) => ({ ...all, [gym.id]: next }));
+      }}
+    />
   );
 
   // Whatever is left after the controls, so the caption stays on screen on small phones.
@@ -248,7 +211,7 @@ export function LogClimb() {
             accessibilityState={{ checked: sharing }}
             onPress={() => {
               tick();
-              setSharing(!sharing);
+              needsAccount(() => setSharing(!sharing));
             }}
             style={[styles.share, { backgroundColor: sharing ? theme.ink : theme.raised }]}
           >
@@ -358,24 +321,10 @@ export function LogClimb() {
           )}
 
           <View style={styles.padded}>
-            <View style={[styles.results, { backgroundColor: theme.raised }]}>
-              {results.map(({ id, label }) => (
-                <Press
-                  key={id}
-                  accessibilityState={{ selected: result === id }}
-                  onPress={() => chooseResult(id)}
-                  outerStyle={{ flex: 1 }}
-                  style={[styles.result, result === id && { backgroundColor: theme.ink }]}
-                >
-                  <Text
-                    maxFontSizeMultiplier={1.3}
-                    style={[styles.resultText, { color: result === id ? theme.panel : theme.ink }]}
-                  >
-                    {label}
-                  </Text>
-                </Press>
-              ))}
-            </View>
+            <ResultPicker
+              value={result}
+              onChange={(next) => set(withResult({ result, attempts }, next))}
+            />
 
             <View style={styles.tries}>
               <Text style={[styles.triesText, { color: theme.ink }]}>
@@ -536,18 +485,7 @@ const styles = StyleSheet.create({
   holdColor: { gap: 6 },
   holdColorLabel: { textAlign: 'center' },
   question: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26 },
-  color: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    minHeight: 44,
-    paddingHorizontal: 13,
-    borderRadius: 14,
-  },
-  dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 1 },
   padded: { paddingHorizontal: 16, gap: 12 },
-  results: { flexDirection: 'row', borderRadius: 18, padding: 4 },
-  result: { minHeight: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   resultText: { fontFamily: fonts.bold, fontSize: 16 },
   tries: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   campus: {

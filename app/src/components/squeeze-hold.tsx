@@ -29,6 +29,8 @@ const DRAG_RANGE = 240; // points of drag from easiest to hardest
 const SETTLE = { duration: 400, dampingRatio: 0.8 };
 
 type Props = {
+  /** Read out by screen readers. */
+  name?: string;
   color: HoldColorId;
   label: string;
   index: number;
@@ -40,7 +42,7 @@ type Props = {
   onStep: (index: number) => void;
 };
 
-export function SqueezeHold({ color, label, index, shapes, size, difficulty, onStep }: Props) {
+export function SqueezeHold({ name = 'Grade', color, label, index, shapes, size, difficulty, onStep }: Props) {
   const theme = useTheme();
   const clip = `squeeze-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const { face, side, on } = holdColors[color];
@@ -139,7 +141,7 @@ export function SqueezeHold({ color, label, index, shapes, size, difficulty, onS
         style={styles.touch}
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel="Grade"
+        accessibilityLabel={name}
         accessibilityValue={{ text: `${label}, ${index + 1} of ${count}` }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => step(e.nativeEvent.actionName === 'increment' ? 1 : -1)}

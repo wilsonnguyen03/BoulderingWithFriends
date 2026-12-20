@@ -31,7 +31,7 @@ export function Avatar({ person, size }: { person: Person; size: number }) {
           color: holdColors[person.color].on,
         }}
       >
-        {person.name[0]}
+        {Array.from(person.name)[0] ?? ''}
       </Text>
     </View>
   );

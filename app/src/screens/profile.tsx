@@ -25,7 +25,7 @@ export function Profile({ personId }: { personId: string }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const { allClimbs, gyms, people, following, setCurrentGym } = useStore();
+  const { account, allClimbs, gyms, people, following, setCurrentGym } = useStore();
   const [period, setPeriod] = useState<Period>('week');
   const [back, setBack] = useState(0);
   const [gymId, setGymId] = useState<string | null>(null); // null shows every place
@@ -110,7 +110,12 @@ export function Profile({ personId }: { personId: string }) {
         <Avatar person={person} size={84} />
         <View style={{ flex: 1 }}>
           <Text style={[styles.name, { color: theme.ink }]}>{person.name}</Text>
-          <Text style={[styles.text, { color: theme.ink }]}>{person.bio}</Text>
+          {person.handle && (
+            <Text style={[styles.bold, { color: theme.ink }]}>@{person.handle}</Text>
+          )}
+          {person.bio !== '' && (
+            <Text style={[styles.text, { color: theme.ink }]}>{person.bio}</Text>
+          )}
           {mine && (
             <Press
               onPress={() => router.push('/people')}
@@ -125,6 +130,12 @@ export function Profile({ personId }: { personId: string }) {
         {!mine && <FollowButton person={person} />}
       </View>
 
+      {mine && account === 'guest' && all.length > 0 && (
+        <Press onPress={() => router.push('/sign-up')} style={styles.recap}>
+          <Text style={styles.recapText}>Make an account to save this</Text>
+          <Icon name="right" color={holdColors.yellow.on} />
+        </Press>
+      )}
       {hasRecap && (
         <Press onPress={() => router.push('/recap')} style={styles.recap}>
           <Text style={styles.recapText}>Your {year} on the wall</Text>
@@ -289,7 +300,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: holdColors.yellow.face,
   },
-  recapText: { fontFamily: fonts.display, fontSize: 20, color: holdColors.yellow.on },
+  recapText: { fontFamily: fonts.display, fontSize: 20, color: holdColors.yellow.on, flexShrink: 1 },
   periods: {
     flexDirection: 'row',
     borderRadius: 18,

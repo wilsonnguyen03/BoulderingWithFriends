@@ -5,17 +5,19 @@ import type { Person } from '@/data/types';
 import { fonts, useTheme } from '@/theme';
 import { tick } from './haptics';
 import { Press } from './press';
+import { useNeedsAccount } from './use-needs-account';
 
 export function FollowButton({ person }: { person: Person }) {
   const theme = useTheme();
   const { following, toggleFollow } = useStore();
+  const needsAccount = useNeedsAccount();
   const on = following.includes(person.id);
   return (
     <Press
       accessibilityLabel={on ? `Unfollow ${person.name}` : `Follow ${person.name}`}
       onPress={() => {
         tick();
-        toggleFollow(person.id);
+        needsAccount(() => toggleFollow(person.id));
       }}
       style={[
         styles.button,
