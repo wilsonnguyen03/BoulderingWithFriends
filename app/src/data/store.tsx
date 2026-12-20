@@ -22,7 +22,9 @@ type Store = {
   posted: { flash: number; sent: number; project: number };
   setCurrentGym: (id: string) => void;
   addClimb: (climb: NewClimb) => string;
-  updateClimb: (id: string, change: Partial<Pick<Climb, 'styles' | 'feel' | 'caption'>>) => void;
+  updateClimb: (id: string, change: Partial<Pick<Climb, 'styles' | 'feel' | 'caption' | 'attempts'>>) => void;
+  /** Turns a "Not yet" into a send, and counts it as climbed today. */
+  finishClimb: (id: string, attempts: number) => void;
   updateGym: (id: string, change: Partial<Omit<Gym, 'id'>>) => void;
   addGym: () => string;
 };
@@ -85,6 +87,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           climb.id === id && climb.personId === ME ? { ...climb, ...change } : climb,
         ),
       ),
+    finishClimb: (id, attempts) => {
+      const climb = allClimbs.find((other) => other.id === id);
+      if (!climb || climb.personId !== ME || climb.result !== 'project') return;
+      const sent: Climb = {
+        ...climb,
+        result: 'sent',
+        attempts,
+        firstTried: climb.firstTried ?? climb.date,
+        date: Date.now(),
+      };
+      setClimbs((all) => [sent, ...all.filter((other) => other.id !== id)]);
+      setPosted((counts) => ({ ...counts, sent: counts.sent + 1 }));
+    },
     updateGym: (id, change) =>
       setGyms((all) => all.map((gym) => (gym.id === id ? { ...gym, ...change } : gym))),
     addGym: () => {

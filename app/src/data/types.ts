@@ -29,7 +29,10 @@ export type CheerId = keyof typeof cheers;
 export type Climb = {
   id: string;
   personId: string;
+  /** When it was logged, or sent if it took more than one visit. */
   date: number;
+  /** When a climb that was once "Not yet" was first logged. */
+  firstTried?: number;
   gymId: string;
   /** Copied at log time, so editing a gym's grades never rewrites old climbs. */
   grade: GradeStep & { difficulty: number };

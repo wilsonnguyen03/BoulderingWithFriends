@@ -26,6 +26,9 @@ export function buildRecap(all: Climb[], gyms: Gym[], year: number) {
     const date = new Date(climb.date);
     months[date.getMonth()].push(climb);
     days.add(date.toDateString());
+    // A climb that took more than one visit was also a day on the wall back when it started.
+    const started = climb.firstTried && new Date(climb.firstTried);
+    if (started && started.getFullYear() === year) days.add(started.toDateString());
     if (!isRock(climb.holdColor)) {
       colors.set(climb.holdColor, (colors.get(climb.holdColor) ?? 0) + 1);
     }

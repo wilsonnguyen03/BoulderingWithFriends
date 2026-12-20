@@ -1,7 +1,9 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { DetailsFields } from '@/components/details-fields';
+import { FinishClimb } from '@/components/finish-climb';
 import { Hold } from '@/components/hold';
 import { Press } from '@/components/press';
 import { SamplePhoto } from '@/components/sample-photo';
@@ -13,18 +15,19 @@ import { fonts, holdColors, roomTint, useTheme } from '@/theme';
 
 export function ClimbDetail({ id }: { id: string }) {
   const theme = useTheme();
-  const { allClimbs, gyms, people, updateClimb } = useStore();
+  const { allClimbs, gyms, people, updateClimb, finishClimb } = useStore();
   const [editing, setEditing] = useState(false);
   const climb = allClimbs.find((other) => other.id === id);
   if (!climb) return null;
 
   const person = climb.personId === ME ? undefined : people.find((p) => p.id === climb.personId);
   const gym = gyms.find((other) => other.id === climb.gymId);
-  const date = new Date(climb.date).toLocaleDateString('en-AU', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  });
+  const dayOf = (time: number) =>
+    new Date(time).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
+  const date = dayOf(climb.date);
+  const firstTried = climb.firstTried && dayOf(climb.firstTried);
+  const canFinish = !person && climb.result === 'project';
+  const holdSize = canFinish ? 150 : 190;
   const tries = `${climb.attempts} ${climb.attempts === 1 ? 'try' : 'tries'}`;
   const who = person ? `${person.name} ` : '';
   const story = {
@@ -47,12 +50,12 @@ export function ClimbDetail({ id }: { id: string }) {
         <Hold
           color={climb.holdColor}
           difficulty={climb.grade.difficulty}
-          size={190}
+          size={holdSize}
           shape={climb.shape}
           attempts={climb.attempts}
           glossy={climb.result === 'flash'}
         />
-        <Stickers climb={climb} size={190} />
+        <Stickers climb={climb} size={holdSize} />
       </View>
       <Text style={[styles.grade, { color: theme.ink }]}>{climb.grade.label}</Text>
       <Text style={[styles.text, { color: theme.ink }]}>
@@ -62,6 +65,19 @@ export function ClimbDetail({ id }: { id: string }) {
       <Text style={[styles.text, { color: theme.ink }]}>
         {holdColors[climb.holdColor].name} {gym?.rock ? 'rock' : 'holds'} at {gym?.name}, {date}
       </Text>
+      {firstTried && firstTried !== date && (
+        <Text style={[styles.text, { color: theme.ink }]}>First tried {firstTried}</Text>
+      )}
+      {canFinish && !editing && (
+        <FinishClimb
+          climb={climb}
+          onStillTrying={(attempts) => updateClimb(climb.id, { attempts })}
+          onSent={(attempts) => {
+            finishClimb(climb.id, attempts);
+            router.replace({ pathname: '/posted/[id]', params: { id: climb.id } });
+          }}
+        />
+      )}
       {details !== '' && !editing && (
         <Text style={[styles.details, { color: theme.ink }]}>{details}</Text>
       )}
@@ -118,7 +134,7 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
     gap: 4,
   },
-  details: { fontFamily: fonts.bold, fontSize: 16, textAlign: 'center' },
+  details: { fontFamily: fonts.bold, fontSize: 16, textAlign: 'center', marginTop: 8 },
   form: { alignSelf: 'stretch', gap: 8, marginTop: 12 },
   question: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26, marginTop: 4 },
   message: {
