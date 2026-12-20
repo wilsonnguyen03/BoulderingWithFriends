@@ -14,6 +14,7 @@ import { tick } from '@/components/haptics';
 import { Hold } from '@/components/hold';
 import { Press } from '@/components/press';
 import { SamplePhoto } from '@/components/sample-photo';
+import { Stickers } from '@/components/stickers';
 import { TAB_BAR_SPACE } from '@/components/tab-bar';
 import { timeAgo } from '@/data/period';
 import { ME } from '@/data/sample';
@@ -74,9 +75,14 @@ function Post({ climb }: { climb: Climb }) {
   const headline = {
     flash: `Flashed ${label}`,
     sent: `Sent ${label}`,
-    project: `Projecting ${label}`,
+    project: `Trying ${label}`,
   }[climb.result];
-  const tries = climb.attempts === 1 ? 'First try' : `${climb.attempts} tries`;
+  const tries =
+    climb.attempts === 1
+      ? climb.result === 'project'
+        ? '1 try'
+        : 'First try'
+      : `${climb.attempts} tries`;
 
   return (
     <View style={[styles.post, { backgroundColor: roomTint(theme, climb.holdColor) }]}>
@@ -100,7 +106,7 @@ function Post({ climb }: { climb: Climb }) {
       </Press>
 
       <Press
-        accessibilityLabel={`${headline}. ${tries}. Open climb`}
+        accessibilityLabel={`${headline}. ${tries}${climb.campus ? ', campus' : ''}. Open climb`}
         onPress={() => router.push({ pathname: '/climb/[id]', params: { id: climb.id } })}
         style={styles.climb}
       >
@@ -113,6 +119,7 @@ function Post({ climb }: { climb: Climb }) {
             attempts={climb.attempts}
             glossy={climb.result === 'flash'}
           />
+          <Stickers climb={climb} size={width * 0.38} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={[styles.headline, { color: theme.ink }]}>{headline}</Text>
@@ -120,9 +127,7 @@ function Post({ climb }: { climb: Climb }) {
         </View>
       </Press>
 
-      {climb.caption && (
-        <Text style={[styles.caption, { color: theme.ink }]}>{climb.caption}</Text>
-      )}
+      {climb.caption && <Text style={[styles.caption, { color: theme.ink }]}>{climb.caption}</Text>}
       {climb.hasPhoto && (
         <View style={{ marginTop: 12 }}>
           <SamplePhoto color={climb.holdColor} width={width - 32} height={width * 0.56} />

@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Hold } from '@/components/hold';
 import { SamplePhoto } from '@/components/sample-photo';
+import { Stickers } from '@/components/stickers';
 import { ME } from '@/data/sample';
 import { useStore } from '@/data/store';
 import { fonts, holdColors, roomTint, useTheme } from '@/theme';
@@ -24,24 +25,29 @@ export function ClimbDetail({ id }: { id: string }) {
   const story = {
     flash: person ? `${who}flashed it.` : 'Flashed it, first try.',
     sent: person ? `${who}sent it in ${tries}.` : `Sent in ${tries}.`,
-    project: person ? `${who}is still projecting, ${tries} so far.` : `Still projecting, ${tries} so far.`,
+    project: person ? `${who}hasn’t got it yet, ${tries} so far.` : `Not yet. ${tries} so far.`,
   }[climb.result];
 
   return (
     <View style={[styles.sheet, { backgroundColor: roomTint(theme, climb.holdColor) }]}>
-      <Hold
-        color={climb.holdColor}
-        difficulty={climb.grade.difficulty}
-        size={190}
-        shape={climb.shape}
-        attempts={climb.attempts}
-        glossy={climb.result === 'flash'}
-      />
+      <View>
+        <Hold
+          color={climb.holdColor}
+          difficulty={climb.grade.difficulty}
+          size={190}
+          shape={climb.shape}
+          attempts={climb.attempts}
+          glossy={climb.result === 'flash'}
+        />
+        <Stickers climb={climb} size={190} />
+      </View>
       <Text style={[styles.grade, { color: theme.ink }]}>{climb.grade.label}</Text>
-      <Text style={[styles.text, { color: theme.ink }]}>{story}</Text>
       <Text style={[styles.text, { color: theme.ink }]}>
-        {holdColors[climb.holdColor].name} {gym?.rock ? 'rock' : 'holds'} at {gym?.name},{' '}
-        {date}
+        {story}
+        {climb.campus ? ' No feet.' : ''}
+      </Text>
+      <Text style={[styles.text, { color: theme.ink }]}>
+        {holdColors[climb.holdColor].name} {gym?.rock ? 'rock' : 'holds'} at {gym?.name}, {date}
       </Text>
       {(climb.caption || climb.hasPhoto) && (
         <View style={styles.extras}>

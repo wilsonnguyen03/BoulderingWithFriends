@@ -8,10 +8,11 @@ import { GradeTag } from './grade-tag';
 import { Hold } from './hold';
 import { extentOf, outlineOf } from './hold-shape';
 import { Press } from './press';
+import { Stickers } from './stickers';
 import { WallSurface } from './wall-surface';
 
 const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1);
-const resultWord = { flash: 'flashed', sent: 'sent', project: 'still projecting' };
+const resultWord = { flash: 'flashed', sent: 'sent', project: 'not yet' };
 
 type Props = {
   climbs: Climb[];
@@ -73,7 +74,7 @@ export function ClimbWall({ climbs, width, highlight, outdoors }: Props) {
             }}
           >
             <Press
-              accessibilityLabel={`${label}, ${resultWord[climb.result]}, ${tries}`}
+              accessibilityLabel={`${label}, ${resultWord[climb.result]}, ${tries}${climb.campus ? ', campus' : ''}`}
               onPress={() => router.push({ pathname: '/climb/[id]', params: { id: climb.id } })}
               style={{ width: size, height: size, alignItems: 'center' }}
             >
@@ -90,6 +91,7 @@ export function ClimbWall({ climbs, width, highlight, outdoors }: Props) {
               <View style={{ position: 'absolute', top: size * (0.46 + Math.max(down, 0.35) * 0.4) }}>
                 <GradeTag grade={climb.grade} />
               </View>
+              <Stickers climb={climb} size={size} />
             </Press>
           </Animated.View>
         );

@@ -11,11 +11,12 @@ import { Hold } from '@/components/hold';
 import { Icon } from '@/components/icon';
 import { Press } from '@/components/press';
 import { TAB_BAR_SPACE } from '@/components/tab-bar';
+import { RECAP_MINIMUM, recapYear } from '@/data/recap';
 import { periodRange, periods, type Period } from '@/data/period';
 import { ME } from '@/data/sample';
 import { useStore } from '@/data/store';
 import type { Climb } from '@/data/types';
-import { fonts, useTheme } from '@/theme';
+import { fonts, holdColors, useTheme } from '@/theme';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -46,6 +47,7 @@ export function Profile({ personId }: { personId: string }) {
   const gym = places.find((other) => other.id === gymId);
   const shown = gym ? inPeriod.filter((climb) => climb.gymId === gym.id) : inPeriod;
   const sends = shown.filter((climb) => climb.result !== 'project').length;
+  const notYet = shown.length - sends;
   const flashes = shown.filter((climb) => climb.result === 'flash').length;
 
   // Grades only mean something within one place, so this row waits until one is chosen.
@@ -62,6 +64,11 @@ export function Profile({ personId }: { personId: string }) {
   const grades = [...byGrade.values()].sort(
     (a, b) => a.climb.grade.difficulty - b.climb.grade.difficulty,
   );
+
+  const year = recapYear(new Date());
+  const hasRecap =
+    mine &&
+    all.filter((climb) => new Date(climb.date).getFullYear() === year).length >= RECAP_MINIMUM;
 
   const choosePeriod = (next: Period) => {
     tick();
@@ -118,6 +125,13 @@ export function Profile({ personId }: { personId: string }) {
         {!mine && <FollowButton person={person} />}
       </View>
 
+      {hasRecap && (
+        <Press onPress={() => router.push('/recap')} style={styles.recap}>
+          <Text style={styles.recapText}>Your {year} on the wall</Text>
+          <Icon name="right" color={holdColors.yellow.on} />
+        </Press>
+      )}
+
       <View style={[styles.periods, { backgroundColor: theme.raised }]}>
         {(Object.keys(periods) as Period[]).map((id) => {
           const selected = id === period;
@@ -173,7 +187,7 @@ export function Profile({ personId }: { personId: string }) {
           <Text style={[styles.text, { color: theme.ink }]}>
             {shown.length === 0
               ? 'No climbs'
-              : `${plural(sends, 'send')}, ${plural(flashes, 'flash', 'flashes')}`}
+              : `${plural(sends, 'send')}, ${plural(flashes, 'flash', 'flashes')}${notYet ? `, ${notYet} not yet` : ''}`}
           </Text>
         </View>
         <Press
@@ -264,6 +278,18 @@ const styles = StyleSheet.create({
   bold: { fontFamily: fonts.bold, fontSize: 15 },
   following: { minHeight: 32, justifyContent: 'center' },
   link: { fontFamily: fonts.bold, fontSize: 15, textDecorationLine: 'underline' },
+  recap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 54,
+    marginHorizontal: 16,
+    marginTop: 12,
+    paddingHorizontal: 18,
+    borderRadius: 18,
+    backgroundColor: holdColors.yellow.face,
+  },
+  recapText: { fontFamily: fonts.display, fontSize: 20, color: holdColors.yellow.on },
   periods: {
     flexDirection: 'row',
     borderRadius: 18,

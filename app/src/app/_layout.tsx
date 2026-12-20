@@ -54,6 +54,10 @@ export default function RootLayout() {
               sheetCornerRadius: 28,
             }}
           />
+          <Stack.Screen
+            name="recap"
+            options={{ presentation: 'fullScreenModal', animation: 'fade' }}
+          />
           <Stack.Screen name="gyms/index" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen name="gyms/[id]" options={{ presentation: 'fullScreenModal' }} />
         </Stack>

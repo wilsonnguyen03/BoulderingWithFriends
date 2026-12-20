@@ -18,6 +18,7 @@ import { GradeTag } from '@/components/grade-tag';
 import { slam, thud } from '@/components/haptics';
 import { Hold } from '@/components/hold';
 import { Press } from '@/components/press';
+import { Stickers } from '@/components/stickers';
 import { WallSurface } from '@/components/wall-surface';
 import { isNewBest, nuggetFor } from '@/data/nugget';
 import { useStore } from '@/data/store';
@@ -168,6 +169,11 @@ function Celebration({ climb }: { climb: Climb }) {
     const k = easeOut(after / 0.5);
     return { opacity: after <= 0 ? 0 : 0.95 - (0.95 - wash) * k, transform: [{ scale: 0.05 + k * 0.95 }] };
   });
+  // Slapped on once the hold has landed.
+  const sticker = useAnimatedStyle(() => {
+    const k = easeOut((t.get() - impact - 0.08) / 0.2);
+    return { opacity: k, transform: [{ scale: 1.7 - 0.7 * k }] };
+  });
   const titleStyle = useAnimatedStyle(() => ({
     transform: [{ scale: 1 + (wave ? 0.3 : 0.08) * ring(t.get() - impact, 7, 16) }],
   }));
@@ -175,7 +181,7 @@ function Celebration({ climb }: { climb: Climb }) {
   const rockWords = {
     flash: { title: 'Flashed!', line: 'First go on real rock. Rude.' },
     sent: { title: 'Topped out.', line: 'The rock didn’t move. You did.' },
-    project: { title: 'Not today.', line: 'It has sat there for ages. It can wait.' },
+    project: { title: 'Not yet.', line: 'It has sat there for ages. It can wait.' },
   };
   const plasticWords = {
     flash: { title: 'Flashed!', line: 'Not a speck of chalk on it.' },
@@ -186,7 +192,7 @@ function Celebration({ climb }: { climb: Climb }) {
           ? `${climb.attempts} tries. That one fought back.`
           : 'Bolted on and going nowhere.',
     },
-    project: { title: 'Still loose.', line: 'Come back with a bigger spanner.' },
+    project: { title: 'Not yet.', line: 'On the wall anyway. Come back for it.' },
   };
   const words = (rock ? rockWords : plasticWords)[climb.result];
 
@@ -253,6 +259,9 @@ function Celebration({ climb }: { climb: Climb }) {
             attempts={climb.attempts}
             glossy={flash}
           />
+          <Animated.View style={[StyleSheet.absoluteFill, sticker]}>
+            <Stickers climb={climb} size={holdSize} />
+          </Animated.View>
         </Animated.View>
       </View>
 
@@ -267,7 +276,9 @@ function Celebration({ climb }: { climb: Climb }) {
             {words.title}
           </Text>
         </Animated.View>
-        <Text style={[styles.line, { color: theme.ink }]}>{words.line}</Text>
+        <Text style={[styles.line, { color: theme.ink }]}>
+          {climb.campus && !project ? 'No feet. Show-off.' : words.line}
+        </Text>
         <View style={[styles.nugget, { backgroundColor: theme.panel }]}>
           <GradeTag grade={climb.grade} />
           <Text style={[styles.nuggetText, { color: theme.ink }]}>

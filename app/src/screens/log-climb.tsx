@@ -20,16 +20,25 @@ import { scaleShapes, seedFrom } from '@/components/hold-shape';
 import { Icon } from '@/components/icon';
 import { Press } from '@/components/press';
 import { SamplePhoto } from '@/components/sample-photo';
+import { CAMPUS, NOT_YET, Stickers } from '@/components/stickers';
 import { SqueezeHold } from '@/components/squeeze-hold';
 import { difficultyAt, gradeSetsHoldColor } from '@/data/grades';
 import { useStore } from '@/data/store';
 import type { Result } from '@/data/types';
-import { fonts, holdColorIds, holdColors, isRock, roomTint, useTheme, type HoldColorId } from '@/theme';
+import {
+  fonts,
+  holdColorIds,
+  holdColors,
+  isRock,
+  roomTint,
+  useTheme,
+  type HoldColorId,
+} from '@/theme';
 
 const results: { id: Result; label: string }[] = [
   { id: 'flash', label: 'Flashed' },
   { id: 'sent', label: 'Sent' },
-  { id: 'project', label: 'Projecting' },
+  { id: 'project', label: NOT_YET },
 ];
 
 export function LogClimb() {
@@ -58,6 +67,7 @@ export function LogClimb() {
 
   const [result, setResult] = useState<Result>('sent');
   const [attempts, setAttempts] = useState(2);
+  const [campus, setCampus] = useState(false);
   const [caption, setCaption] = useState('');
   const [hasPhoto, setHasPhoto] = useState(false);
   const [squeezing, setSqueezing] = useState(false);
@@ -124,6 +134,7 @@ export function LogClimb() {
       shared: sharing,
       attempts,
       result,
+      campus,
       caption: caption.trim() || undefined,
       hasPhoto,
     });
@@ -148,7 +159,10 @@ export function LogClimb() {
         },
       ]}
     >
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
         <View style={styles.top}>
           <Press
             accessibilityLabel="Close without posting"
@@ -177,7 +191,11 @@ export function LogClimb() {
             }}
             style={[styles.share, { backgroundColor: sharing ? theme.ink : theme.raised }]}
           >
-            <Icon name={sharing ? 'friends' : 'person'} color={sharing ? theme.panel : theme.ink} size={20} />
+            <Icon
+              name={sharing ? 'friends' : 'person'}
+              color={sharing ? theme.panel : theme.ink}
+              size={20}
+            />
             <Text style={[styles.small, { color: sharing ? theme.panel : theme.ink }]}>
               {sharing ? 'Friends' : 'Just me'}
             </Text>
@@ -205,6 +223,21 @@ export function LogClimb() {
               difficulty={difficulty}
               onStep={setIndex}
             />
+            <View
+              pointerEvents="none"
+              style={[styles.stickers, { width: holdSize, height: holdSize }]}
+            >
+              <Stickers
+                climb={{
+                  result,
+                  campus,
+                  shape: shapes[index],
+                  holdColor: color,
+                  grade: { difficulty: index / (shapes.length - 1) },
+                }}
+                size={holdSize}
+              />
+            </View>
             <Text style={[styles.hint, { color: theme.ink }]}>
               Squeeze it, drag it up, or tap a grade
             </Text>
@@ -278,7 +311,9 @@ export function LogClimb() {
                       ]}
                     />
                   )}
-                  <Text style={[styles.small, { color: id === color ? holdColors[id].on : theme.ink }]}>
+                  <Text
+                    style={[styles.small, { color: id === color ? holdColors[id].on : theme.ink }]}
+                  >
                     {holdColors[id].name}
                   </Text>
                 </Press>
@@ -310,6 +345,20 @@ export function LogClimb() {
               <Text style={[styles.triesText, { color: theme.ink }]}>
                 {attempts} {attempts === 1 ? 'try' : 'tries'}
               </Text>
+              <Press
+                accessibilityRole="switch"
+                accessibilityLabel="Campus, no feet"
+                accessibilityState={{ checked: campus }}
+                onPress={() => {
+                  tick();
+                  setCampus(!campus);
+                }}
+                style={[styles.campus, { backgroundColor: campus ? theme.ink : theme.raised }]}
+              >
+                <Text style={[styles.resultText, { color: campus ? theme.panel : theme.ink }]}>
+                  {CAMPUS}
+                </Text>
+              </Press>
               <Press
                 accessibilityLabel="One fewer try"
                 onPress={() => changeAttempts(-1)}
@@ -421,11 +470,31 @@ const styles = StyleSheet.create({
   results: { flexDirection: 'row', borderRadius: 18, padding: 4 },
   result: { minHeight: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   resultText: { fontFamily: fonts.bold, fontSize: 16 },
-  tries: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  tries: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  campus: {
+    minHeight: 46,
+    paddingHorizontal: 13,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stickers: { position: 'absolute', top: 0 },
   triesText: { fontFamily: fonts.display, fontSize: 26, flex: 1 },
-  stepper: { width: 56, height: 46, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  stepper: {
+    width: 50,
+    height: 46,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   extras: { flexDirection: 'row', gap: 10 },
-  photo: { width: 52, height: 52, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  photo: {
+    width: 52,
+    height: 52,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   caption: {
     flex: 1,
     minHeight: 52,

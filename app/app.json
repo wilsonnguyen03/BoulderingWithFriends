@@ -7,12 +7,26 @@
     "scheme": "bouldr",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#DCE4E8",
-    "web": { "output": "single" },
+    "web": {
+      "output": "single"
+    },
     "plugins": [
       "expo-router",
       "expo-font",
-      ["expo-splash-screen", { "backgroundColor": "#DCE4E8", "dark": { "backgroundColor": "#1B2A33" } }]
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#DCE4E8",
+          "dark": {
+            "backgroundColor": "#1B2A33"
+          }
+        }
+      ],
+      "expo-sharing"
     ],
-    "experiments": { "typedRoutes": true, "reactCompiler": true }
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
   }
 }

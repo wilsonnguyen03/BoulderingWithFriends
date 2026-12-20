@@ -203,7 +203,7 @@ A place can be real rock (sandstone, granite, basalt or limestone) instead of a 
 
 ### Profile
 
-Your profile is your wall for **today, this week or this month**, with arrows to step back through earlier ones. Quiet days use bigger holds so the wall never looks abandoned. There is deliberately no yearly view: that is saved for a Wrapped-style slideshow.
+Your profile is your wall for **today, this week or this month**, with arrows to step back through earlier ones. Quiet days use bigger holds so the wall never looks abandoned. There is deliberately no yearly view: the year has its own recap.
 
 ### Friends
 
@@ -212,6 +212,21 @@ Your profile is your wall for **today, this week or this month**, with arrows to
 - **Sharing is opt-in.** Climbs start as "Just me". Switching to "Friends" is remembered for the next log.
 - Tapping someone opens their wall, showing only what they shared.
 - Not built yet: comments, private accounts with follow requests, blocking and reporting. Apple requires blocking and reporting for apps with user posts.
+
+### Not yet, and campus
+
+- A climb that hasn't gone is saved like any other, with a paper **"Not yet"** sticker on its hold. The app never says "fail".
+- **"Campus"** (no feet) is a separate switch, because it can go with a flash, a send or a "Not yet". It gets a strip of dark tape.
+- Stickers show on the wall, in the feed, on the climb's page and while logging.
+
+### The year recap
+
+"Your 2026 on the wall" opens from the profile once a year has at least five climbs. In January it stays on the year that just ended.
+
+- Up to nine full-colour slides: intro, every climb on one wall, busiest month, tries and falls, flashes, top colour, toughest climb, places, and a card to share.
+- Tap right for next, left for back, hold to pause. Slides move on after six seconds, but never with a screen reader or reduced motion on.
+- Hardest climbs are listed per place, because grades are never compared between gyms.
+- The shared image shows one person's totals, busiest month and most-visited place. It has no captions or individual grades.
 
 **Proposed decision for `decision.md`** (for you to add if you agree):
 
