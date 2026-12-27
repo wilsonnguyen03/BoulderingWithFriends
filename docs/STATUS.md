@@ -18,11 +18,12 @@ Move BouldR safely towards an App Store release: release foundations for the app
 - Looked into the `npm audit` warnings in `app/`: none can be fixed without a breaking change (details under Known issues).
 - 50 `spraywall` photos with no volume labels rendered to `data/audit/spraywall_no_volumes/` (`python ml/audit_no_volumes.py`), for Wilson to view.
 - The registry reports a label file that is not UTF-8 instead of crashing, and `ml/requirements.txt` includes the download packages (`numpy` lowered to 2.3.5 to match the `bouldr` env, approved by Wilson). A new machine also needs the PyTorch `cu130` extra index URL for `torch`, which the file does not say.
+- Release preparation in `app/`: `eas.json`, app icon (cast-in B, approved by Wilson), iPhone only, export compliance flag and the Save Image permission text. Wilson's steps for the first build are in `docs/RELEASE_CHECKLIST.md`. No EAS command or native build has been run.
 
 ## In progress
 
 - `ml-engineer`, in order: group copies by original filename and report the groups; propose DINOv2 shortlist plus keypoint matching, with a tool for hand-labelling about 200 pairs.
-- `app-dev`: roadmap phase 1 (release foundations).
+- Roadmap phase 1: the first EAS build and TestFlight, which wait on Wilson.
 
 ## Blocked
 
@@ -43,7 +44,7 @@ The prototype went beyond phase 1.
   - App packages (`npm audit --omit=dev`): 7 (5 moderate, 2 high), from `react-native-svg` and `expo`. The vulnerable code was not in the exported iOS or Android bundles. Accepted for now; check again when either package releases. `overrides` are possible but untested and outside the ranges those packages ask for.
   - With the new lint and test tools: 28 (22 moderate, 6 high). The extra 21 are development tools only. Wilson accepted them on 27 December 2026; check again when Expo or Jest release. Any audit run in CI later should skip development packages.
   - Do not run `npm audit fix --force`: it makes breaking downgrades.
-- `app/app.json` has no app icon or iOS bundle identifier, and there is no `eas.json`.
+- `app/app.json` has no iOS bundle identifier yet.
 
 ## Decisions needed from Wilson
 
