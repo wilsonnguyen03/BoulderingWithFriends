@@ -18,7 +18,7 @@ The history of what has been done, kept by the engineering manager and updated a
 | ML | The data has been counted and copies of the same photo grouped. A tool for comparing photo pairs is ready. | No model has been trained. |
 | Release | A ten-step plan to the App Store, approved. Step 1 is partly done. | Steps 2 to 10. |
 
-All of the agent team's work is on the branch `chore/release-hygiene`, which has not been pushed or merged into `main`. Earlier work is on `main`.
+All of the agent team's work is on the branch `chore/release-hygiene`, which has not been merged into `main`. Earlier work is on `main`.
 
 ## What got done
 
@@ -43,6 +43,10 @@ All of the agent team's work is on the branch `chore/release-hygiene`, which has
 - Made 50 pictures of photos with missing labels, for you to check.
 - Built the tool where you say whether two photos match. It has not yet been tried by hand in a browser.
 - Recorded your decisions.
+
+### Session 3 (28 December): wrap up
+
+- Added this progress file.
 
 ## Waiting on you
 
@@ -94,6 +98,11 @@ The agent team's commits, all on `chore/release-hygiene`.
 | `a5fa276` | 2 | Release preparation, checklist |
 | `d63c7b0` | 2 | Duplicate grouping by filename |
 | `2f33b97` | 2 | Pair-labelling tool |
+
+## Session 3 (28 December)
+
+- `eng-manager` added this file (`266f4f4`), reviewed by `reviewer`. No code changed.
+- Wilson asked for the branch to be pushed at the end of the session. Pushing is blocked for Claude in this project, so Wilson runs it.
 
 ## app-dev
 
