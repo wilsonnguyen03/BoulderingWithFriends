@@ -2,6 +2,8 @@
 
 Kept by the engineering manager.
 
+**At the end of every session:** add the session to [`PROGRESS.md`](PROGRESS.md), in both the simple version and the technical report (Wilson's request, 28 December 2026).
+
 ## Current goal
 
 Move BouldR safely towards an App Store release: release foundations for the app, and deduplication for the ML pipeline.
