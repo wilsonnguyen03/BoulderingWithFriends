@@ -20,7 +20,9 @@ Initial core loop: Photo of a climbing wall -> model detects and segments all th
 - If we have little data to train on, we have to fine tune a pre-trained model
 
 # Explicit Non-goals
-- User accounts, social feed, follower/following
+For the first App Store version:
+- Wall scanning (planned for a later version)
+- Comments, direct messages, private accounts with follow requests and notifications
 - Route difficult grading/ prediction
 - Video analysis
 

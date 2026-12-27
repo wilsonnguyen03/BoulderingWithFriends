@@ -4,9 +4,9 @@ Kept by the engineering manager.
 
 ## Current goal
 
-Move BouldR safely towards an App Store release. This session (27 December 2026): a release roadmap, app hygiene and an ML pipeline restart.
+Move BouldR safely towards an App Store release: release foundations for the app, and deduplication for the ML pipeline.
 
-**Current phase:** production hygiene and ML pipeline restart. No auth, no Supabase connection, no new app features. The app phases are listed in `app/CLAUDE.md`.
+**Current phase:** roadmap phase 1 (release foundations), with the ML pipeline alongside. Do not start phase 2 or anything with Supabase.
 
 ## Done
 
@@ -19,11 +19,12 @@ Move BouldR safely towards an App Store release. This session (27 December 2026)
 
 ## In progress
 
-- Release roadmap (below), waiting for Wilson to approve the order.
+- `ml-engineer`, in order: render 50 `spraywall` photos with no volume labels for Wilson to view; add the two missing requirements and report non-UTF-8 label files; group copies by original filename and report the groups; propose DINOv2 shortlist plus keypoint matching, with a tool for hand-labelling about 200 pairs.
+- `app-dev`: roadmap phase 1 (release foundations).
 
 ## Blocked
 
-- Any training split, until the duplicate and label decisions below are made.
+- Any training split, until duplicates are grouped and the `spraywall` label decision is made.
 
 ### Known issues
 
@@ -44,16 +45,26 @@ The prototype went beyond phase 1.
 
 ## Decisions needed from Wilson
 
-- Approve or change the order of the release roadmap below.
-- Does the first App Store version include wall scanning (the ML model)? Recommended: no.
-- Deduplication: how to match copies. Filename only; filename plus keypoint matching; or those plus a pretrained embedding shortlist (recommended, needs a DINOv2 weights download).
-- Deduplication: what to train on. One copy per photo (recommended); all copies kept in one group; or all copies in train and one per photo in validation.
-- The `spraywall` photos with no volume labels: keep, leave out of the first baseline (recommended, but it removes almost half the distinct photos), or relabel.
-- Whether to add a decision to `decision.md` recording these findings (text in the session report).
+- The iOS bundle identifier. Wilson will decide later; the first build waits for it.
+- Phase 1 also waits on Wilson joining the Apple Developer Program. He has an Expo account. Approval can take days, so join early.
+- The `spraywall` photos with no volume labels: keep, leave out of the first baseline, or relabel. Waiting on Wilson looking through 50 of them.
+- Before choosing the production model: the AGPL licence. D002 notes Ultralytics is AGPL-3.0, so shipping its model means open-sourcing the app or buying a licence, and App Store compatibility needs checking.
+
+## Decided (27 December 2026)
+
+- The release roadmap below is approved as written. Version 1 has no wall scanning.
+- Before phase 3 starts: check the Apple requirements (account deletion, blocking and reporting, privacy) against Apple's current guidelines online, and update the roadmap if needed.
+- Duplicates: the recommended approach, in stages. Filename grouping first, then DINOv2 shortlist plus keypoint matching. Wilson hand-labels about 200 pairs to set the cut-offs.
+- Training data: one copy per photo for the baseline. Validation is always one copy per photo.
+- D009 (copies are grouped before any split) is in `decision.md`.
+
+## Later experiments
+
+- Train with all copies, grouped, and compare with the one-copy baseline.
 
 ## Suggestions
 
-### Release roadmap (proposed, none of it started)
+### Release roadmap (approved; phase 1 in progress)
 
 Assumes iPhone first, and a first release without wall scanning. Apple's rules change, so each phase re-checks the current review guidelines before it starts.
 
@@ -72,9 +83,4 @@ Assumes iPhone first, and a first release without wall scanning. Apple's rules c
 
 Apple and Google sign-in can follow the first release. Apple's rules add conditions once a third-party sign-in is offered, so leaving both out keeps version 1 simpler.
 
-Wall scanning is a separate track: ML pipeline now, then training and export, then the app phase with a stub model. Adding it to version 1 would put the whole ML plan in front of release. Before it ships, settle the licence: D002 notes Ultralytics is AGPL-3.0, and whether AGPL code can be distributed through the App Store needs checking. `MODEL_SPEC.md` is also still all TODOs.
-
-### Other
-
-- `README.md` lists accounts and a social feed as non-goals, which no longer matches the plan.
-- `ml/download.py` imports `roboflow` and `dotenv`, which are not in `ml/requirements.txt`.
+Wall scanning is a separate track: ML pipeline now, then training and export, then the app phase with a stub model. Adding it to version 1 would put the whole ML plan in front of release. The AGPL licence decision (above) comes first. `MODEL_SPEC.md` is also still all TODOs.

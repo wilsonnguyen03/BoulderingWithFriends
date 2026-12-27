@@ -87,3 +87,6 @@ Validation for tuning comes from a grouped split of the training pool.
 Should the colour of the hold be the same as volume? No right. For training it should be okay though because alot of these are good.
 **Decision:** Keep all sources. No relabelling needed.
 **Revisit if:** the model systematically misses holds mounted on volumes. Then check whether those holds are missing labels in training data.
+
+## D009: Copies are grouped before any split
+The raw `korean` and `spraywall` data contain pre-augmented copies (11,306 images, about 2,175 distinct original filenames, heavy overlap between sources). D003's figure of about 10,000 was before deduplication and overstates the variety. D008 is to be revisited for volume labels in photos found only in `spraywall`.
