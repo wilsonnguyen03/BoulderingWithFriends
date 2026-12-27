@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Label image pairs</title>
+<style>
+  body { margin: 0; font-family: sans-serif; background: #222; color: #eee; text-align: center; }
+  header { padding: 8px; line-height: 1.6; }
+  b { background: #444; padding: 1px 7px; border-radius: 4px; }
+  img { max-width: 49vw; max-height: 80vh; margin: 0 0.25vw; vertical-align: middle; }
+  #status { font-size: 1.1em; }
+</style>
+</head>
+<body>
+<header>
+  <div><b>1</b> same photo (one shot; may be mirrored, turned, recoloured, cropped or resized)</div>
+  <div><b>2</b> same wall (different shots that share some of the same physical holds)</div>
+  <div><b>3</b> different &nbsp; <b>0</b> unsure &nbsp; <b>Backspace</b> previous &nbsp; <b>Right arrow</b> next</div>
+  <div id="status">Loading</div>
+</header>
+<img id="a" alt="left image"><img id="b" alt="right image">
+
+<script>
+const KEYS = { "1": "same_photo", "2": "same_wall", "3": "different", "0": "unsure" };
+let ids = [], labels = {}, position = 0, saving = false;
+
+function show() {
+  const done = Object.keys(labels).length;
+  if (position >= ids.length) {
+    document.getElementById("status").textContent = `Finished the list. ${done} of ${ids.length} labelled.`;
+    document.getElementById("a").removeAttribute("src");
+    document.getElementById("b").removeAttribute("src");
+    return;
+  }
+  const id = ids[position];
+  const current = labels[id] ? ` (you chose: ${labels[id]})` : "";
+  document.getElementById("status").textContent =
+    `Pair ${position + 1} of ${ids.length}. Labelled: ${done}.${current}`;
+  document.getElementById("a").src = `/image?pair=${id}&side=a`;
+  document.getElementById("b").src = `/image?pair=${id}&side=b`;
+}
+
+// True once both images of the current pair are on screen. A loading image is
+// not "complete", and a broken one has no width.
+function imagesReady() {
+  return ["a", "b"].every((side) => {
+    const image = document.getElementById(side);
+    return image.complete && image.naturalWidth > 0;
+  });
+}
+
+async function label(value) {
+  const id = ids[position];
+  saving = true;  // ignore key presses until this one is stored
+  try {
+    const reply = await fetch("/label", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pair_id: id, label: value }),
+    });
+    if (!reply.ok) throw new Error("server refused");
+    labels[id] = value;
+    position += 1;
+    show();
+  } catch (error) {
+    document.getElementById("status").textContent =
+      "NOT SAVED. Is label_server.py still running? Press the key again.";
+  }
+  saving = false;
+}
+
+document.addEventListener("keydown", (event) => {
+  // event.repeat: a held-down key must not label several pairs
+  if (saving || event.repeat || event.ctrlKey || event.metaKey) return;
+  if (event.key in KEYS && position < ids.length) {
+    // Never label a pair that is not fully visible. Backspace and the right
+    // arrow still work, so a broken image can be skipped.
+    if (imagesReady()) label(KEYS[event.key]);
+  } else if (event.key === "Backspace" && position > 0) {
+    position -= 1;
+    show();
+  } else if (event.key === "ArrowRight" && position < ids.length) {
+    position += 1;
+    show();
+  }
+});
+
+async function start() {
+  const state = await (await fetch("/state")).json();
+  ids = state.ids;
+  labels = state.labels;
+  // resume at the first pair without a label
+  position = ids.findIndex((id) => !(id in labels));
+  if (position === -1) position = ids.length;
+  show();
+}
+start();
+</script>
+</body>
+</html>

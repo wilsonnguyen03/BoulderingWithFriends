@@ -20,10 +20,11 @@ Move BouldR safely towards an App Store release: release foundations for the app
 - The registry reports a label file that is not UTF-8 instead of crashing, and `ml/requirements.txt` includes the download packages (`numpy` lowered to 2.3.5 to match the `bouldr` env, approved by Wilson). A new machine also needs the PyTorch `cu130` extra index URL for `torch`, which the file does not say.
 - Release preparation in `app/`: `eas.json`, app icon (cast-in B, approved by Wilson), iPhone only, export compliance flag and the Save Image permission text. Wilson's steps for the first build are in `docs/RELEASE_CHECKLIST.md`. No EAS command or native build has been run.
 - Duplicate grouping by filename (`python ml/group_duplicates.py`, after the registry): 11,306 images in 2,168 groups. Wilson approved also stripping a leftover `_jpg`/`_jpeg`/`_png`. No wrong merges seen in the groups with generic names; the others were not all viewed. Same-wall shots and renamed copies are not found by this.
+- Labelling tool with 200 image pairs (`python ml/label_server.py`, then open http://127.0.0.1:8000). Pairs in `ml/labels/pairs.csv`; answers go to `ml/labels/pair_labels.csv`. Do not open `pairs.csv` before labelling, as it shows how each pair was picked.
+- DINOv2 shortlist plus keypoint matching proposed, not implemented. No weights downloaded.
 
 ## In progress
 
-- `ml-engineer`, in order: propose DINOv2 shortlist plus keypoint matching, with a tool for hand-labelling about 200 pairs.
 - Roadmap phase 1: the first EAS build and TestFlight, which wait on Wilson.
 
 ## Blocked
@@ -50,6 +51,8 @@ The prototype went beyond phase 1.
 
 ## Decisions needed from Wilson
 
+- Before labelling: confirm that "same wall" means different shots that share some of the same physical holds. The same gym with no shared holds is "different".
+- Approve the DINOv2 and keypoint stage, including the weights download (ViT-S/14, about 88 MB, Apache-2.0) and how the cut-offs are checked: choose on half the labels, report precision and recall on the other half.
 - The iOS bundle identifier. Wilson will decide later; the first build waits for it.
 - Phase 1 also waits on Wilson joining the Apple Developer Program. He has an Expo account. Approval can take days, so join early.
 - The `spraywall` photos with no volume labels: keep, leave out of the first baseline, or relabel. Waiting on Wilson looking through the 50 in `data/audit/spraywall_no_volumes/`. In them, a volume with no overlay is unlabelled, and a volume tinted green is labelled as a hold. A large green shape can also just be a large hold. Some photos also have many ordinary holds with no label (for example `31_0716.jpg`).
