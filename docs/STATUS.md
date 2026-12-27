@@ -19,10 +19,11 @@ Move BouldR safely towards an App Store release: release foundations for the app
 - 50 `spraywall` photos with no volume labels rendered to `data/audit/spraywall_no_volumes/` (`python ml/audit_no_volumes.py`), for Wilson to view.
 - The registry reports a label file that is not UTF-8 instead of crashing, and `ml/requirements.txt` includes the download packages (`numpy` lowered to 2.3.5 to match the `bouldr` env, approved by Wilson). A new machine also needs the PyTorch `cu130` extra index URL for `torch`, which the file does not say.
 - Release preparation in `app/`: `eas.json`, app icon (cast-in B, approved by Wilson), iPhone only, export compliance flag and the Save Image permission text. Wilson's steps for the first build are in `docs/RELEASE_CHECKLIST.md`. No EAS command or native build has been run.
+- Duplicate grouping by filename (`python ml/group_duplicates.py`, after the registry): 11,306 images in 2,168 groups. Wilson approved also stripping a leftover `_jpg`/`_jpeg`/`_png`. No wrong merges seen in the groups with generic names; the others were not all viewed. Same-wall shots and renamed copies are not found by this.
 
 ## In progress
 
-- `ml-engineer`, in order: group copies by original filename and report the groups; propose DINOv2 shortlist plus keypoint matching, with a tool for hand-labelling about 200 pairs.
+- `ml-engineer`, in order: propose DINOv2 shortlist plus keypoint matching, with a tool for hand-labelling about 200 pairs.
 - Roadmap phase 1: the first EAS build and TestFlight, which wait on Wilson.
 
 ## Blocked
@@ -36,8 +37,9 @@ The prototype went beyond phase 1.
 - Auth is fake: nothing is checked or sent.
 - Friends and their climbs are sample data.
 - The app is not connected to Supabase.
-- `korean` and `spraywall` already contain augmented copies. There are 11,306 files but, by original filename, only about 2,175 distinct photos; D003's figure of roughly 10,000 was before deduplication. Not checked by image content, apart from a small sample.
-- 1,004 photos found only in `spraywall` have no volume labels. A sample of 16 showed volumes unlabelled or labelled as holds; the rest are unchecked.
+- `korean` and `spraywall` already contain augmented copies. There are 11,306 files but, by original filename, only 2,168 distinct photos; D003's figure of roughly 10,000 was before deduplication. Not checked by image content, apart from a small sample.
+- 998 photos found only in `spraywall` have no volume labels on any copy. A sample of 16 showed volumes unlabelled or labelled as holds; the rest are unchecked.
+- Many photos with numbers as names look like product shots of holds lying flat, not climbing walls. Not counted.
 - `pwals` has 3 label lines that are boxes, not polygons. The registry reports them and does not count them.
 - There are no blocking or reporting screens. Apple requires both for apps with user posts.
 - `npm audit` in `app/`, checked 27 December 2026:

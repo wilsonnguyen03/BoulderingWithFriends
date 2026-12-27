@@ -10,13 +10,13 @@ Usage (from the repo root, after python ml/build_registry.py):
 
 import csv
 import random
-import re
 from collections import defaultdict
 from pathlib import Path
 
 import cv2
 import yaml
 
+from group_duplicates import original_name
 from visualize import MAX_WIDTH, draw, load_polygons, read_image, write_image
 
 # ---- Config -----------------------------------------------------------------
@@ -25,14 +25,6 @@ DATA_YAML = Path("data/raw/spraywall/data.yaml")
 OUT_DIR = Path("data/audit/spraywall_no_volumes")
 SAMPLE_SIZE = 50
 SEED = 0
-
-# Roboflow names files "<original name>_<extension>.rf.<id>.<extension>"
-ROBOFLOW_SUFFIX = re.compile(r"_(jpe?g|png|webp|bmp|heic)\.rf\.[0-9A-Za-z]+$", re.IGNORECASE)
-
-
-def original_name(image_path):
-    """File name without Roboflow's suffix, so copies of a photo share it."""
-    return ROBOFLOW_SUFFIX.sub("", Path(image_path).stem)
 
 
 def eligible_photos(rows):
