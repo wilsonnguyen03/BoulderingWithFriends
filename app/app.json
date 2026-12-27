@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "BouldR",
+    "slug": "bouldr",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "bouldr",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#DCE4E8",
+    "web": {
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#DCE4E8",
+          "dark": {
+            "backgroundColor": "#1B2A33"
+          }
+        }
+      ],
+      "expo-sharing",
+      "expo-sqlite"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
