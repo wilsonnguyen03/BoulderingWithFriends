@@ -16,10 +16,11 @@ Move BouldR safely towards an App Store release: release foundations for the app
 - `ml/build_registry.py`: one row per image. 11,306 images: pwals 50, korean 7,482, spraywall 3,774. Output goes to `ml/experiments/registry/` (not committed).
 - Linting and tests in `app/`: `npm run lint` (0 errors, 2 warnings left on purpose) and `npm test` (tests cover the logic in `src/data/` only, no screens or storage).
 - Looked into the `npm audit` warnings in `app/`: none can be fixed without a breaking change (details under Known issues).
+- 50 `spraywall` photos with no volume labels rendered to `data/audit/spraywall_no_volumes/` (`python ml/audit_no_volumes.py`), for Wilson to view.
 
 ## In progress
 
-- `ml-engineer`, in order: render 50 `spraywall` photos with no volume labels for Wilson to view; add the two missing requirements and report non-UTF-8 label files; group copies by original filename and report the groups; propose DINOv2 shortlist plus keypoint matching, with a tool for hand-labelling about 200 pairs.
+- `ml-engineer`, in order: add the two missing requirements and report non-UTF-8 label files; group copies by original filename and report the groups; propose DINOv2 shortlist plus keypoint matching, with a tool for hand-labelling about 200 pairs.
 - `app-dev`: roadmap phase 1 (release foundations).
 
 ## Blocked
@@ -47,7 +48,7 @@ The prototype went beyond phase 1.
 
 - The iOS bundle identifier. Wilson will decide later; the first build waits for it.
 - Phase 1 also waits on Wilson joining the Apple Developer Program. He has an Expo account. Approval can take days, so join early.
-- The `spraywall` photos with no volume labels: keep, leave out of the first baseline, or relabel. Waiting on Wilson looking through 50 of them.
+- The `spraywall` photos with no volume labels: keep, leave out of the first baseline, or relabel. Waiting on Wilson looking through the 50 in `data/audit/spraywall_no_volumes/`. In them, a volume with no overlay is unlabelled, and a volume tinted green is labelled as a hold. A large green shape can also just be a large hold. Some photos also have many ordinary holds with no label (for example `31_0716.jpg`).
 - Before choosing the production model: the AGPL licence. D002 notes Ultralytics is AGPL-3.0, so shipping its model means open-sourcing the app or buying a licence, and App Store compatibility needs checking.
 
 ## Decided (27 December 2026)
