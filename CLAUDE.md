@@ -18,6 +18,17 @@ BouldR is a mobile bouldering app. Long-term goal: App Store release with a real
 - Never commit secrets or API keys.
 - Never commit or push unless the user asks.
 
+## Team workflow
+Applies when working as an agent team. Agent definitions are in `.claude/agents/`.
+
+- Five roles: `eng-manager` (lead, the only one Wilson talks to, writes no feature code), `app-dev`, `backend-dev`, `ml-engineer`, `reviewer` (read-only).
+- Folder ownership: `app-dev` owns `app/`, `backend-dev` owns `backend/`, `ml-engineer` owns `ml/`, `eng-manager` owns `docs/`. Teammates never edit the same files.
+- Every task is reviewed before it is committed.
+- Only the lead commits: reviewer-approved work, one commit per task, never on `main`. This is Wilson's standing request, so the lead does not need to ask each time.
+- Nobody pushes.
+- The lead asks Wilson before: ML decisions (splits, model choice, evaluation, data changes), new dependencies, changes to shared files, anything touching auth, user data or privacy, and anything outside the current phase.
+- Progress and open questions are kept in `docs/STATUS.md`.
+
 ## Working style
 - Work in small, reviewable steps. Plan first for anything touching more than a few files.
 - Stop at the end of each phase and summarise.
