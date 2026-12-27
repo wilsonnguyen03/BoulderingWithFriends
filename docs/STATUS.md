@@ -4,9 +4,9 @@ Kept by the engineering manager.
 
 ## Current goal
 
-None set.
+Move BouldR safely towards an App Store release. This session (27 December 2026): a release roadmap, app hygiene and an ML pipeline restart.
 
-**Current phase:** not set. Ask Wilson before starting work. The app phases are listed in `app/CLAUDE.md`.
+**Current phase:** production hygiene and ML pipeline restart. No auth, no Supabase connection, no new app features. The app phases are listed in `app/CLAUDE.md`.
 
 ## Done
 
@@ -16,7 +16,9 @@ None set.
 
 ## In progress
 
-Nothing.
+- Release roadmap (below), waiting for Wilson to approve the order.
+- `app-dev`: npm audit, then linting and a basic test setup.
+- `ml-engineer`: `ml/build_registry.py`, then a deduplication proposal (no implementation).
 
 ## Blocked
 
@@ -29,11 +31,37 @@ The prototype went beyond phase 1.
 - The app is not connected to Supabase.
 - There are no blocking or reporting screens. Apple requires both for apps with user posts.
 - `npm audit` in `app/` reports 7 warnings (5 moderate, 2 high), checked 27 December 2026. The high ones come through `react-native-svg`. `npm audit fix --force` would make breaking downgrades, so do not run it.
+- `app/app.json` has no app icon or iOS bundle identifier, and there is no `eas.json`.
 
 ## Decisions needed from Wilson
 
-- Which phase is current?
+- Approve or change the order of the release roadmap below.
+- Does the first App Store version include wall scanning (the ML model)? Recommended: no.
 
 ## Suggestions
 
-None yet.
+### Release roadmap (proposed, none of it started)
+
+Assumes iPhone first, and a first release without wall scanning. Apple's rules change, so each phase re-checks the current review guidelines before it starts.
+
+| # | Phase | What happens | What is needed from Wilson |
+|---|---|---|---|
+| 1 | Release foundations | App icon, bundle identifier, `eas.json`, first EAS build, internal TestFlight of the on-device prototype. Early, so build and signing problems show up while the app is small. | Join the Apple Developer Program (paid yearly, approval can take days). An Expo account. An iPhone to test on. Choose the bundle identifier (hard to change later) and check the name "BouldR" is free. Approve the icon. |
+| 2 | Supabase project | Create the project, apply the written migrations, check the privacy rules against the real service. | Create the project (Sydney region, cannot be changed later). Put the URL and publishable key in `app/.env.local`. Keep the secret key and database password to yourself. Approve applying the migrations. |
+| 3 | Auth and account deletion | Email sign-up, log-in, reset, log-out, server-side name checks, in-app deletion of the account and its data. Built together: Apple requires deletion wherever accounts can be made. | Approve the auth and data handling. Choose an email sending service and, likely, a domain for it. Set a minimum age. |
+| 4 | Sync | Guest climbs move into the account, offline changes upload. | Approve how conflicts between two phones are resolved. |
+| 5 | Friends, blocking and reporting | Real follows, feed and cheers, shipped together with blocking, reporting and content filtering. Sample friends removed. People agree to the posting rules before their first post. | Decide who reads reports and how fast (Apple expects prompt action). A public contact address. |
+| 6 | Photos | Private storage, location data removed before upload, photos covered by reporting and deletion. | Approve storage limits and cost. Decide how photos are moderated. |
+| 7 | Testing and hardening | Real-device passes, accessibility, slow and no-signal cases, crash reporting, checks on every change. Tests are also added within each phase above. | Test at the gym. Approve a crash reporting service (it sees user data). |
+| 8 | Privacy policy and legal | Privacy policy, terms with rules for posts, a link to the policy inside the app, support page, App Store privacy answers, dataset and font credits. Drafts start in phase 3 and must be final before outside testers. | Approve the wording (consider getting it checked). Somewhere public to host it. |
+| 9 | External TestFlight | Beta with climbing friends. Apple reviews the first external build. Fix what they find. | Invite testers and gather feedback. |
+| 10 | App Store submission | Screenshots, description, age rating, review notes and a demo account, submit, answer any rejection. | Approve the listing and press submit. Decide price (assumed free). |
+
+Apple and Google sign-in can follow the first release. Apple's rules add conditions once a third-party sign-in is offered, so leaving both out keeps version 1 simpler.
+
+Wall scanning is a separate track: ML pipeline now, then training and export, then the app phase with a stub model. Adding it to version 1 would put the whole ML plan in front of release. Before it ships, settle the licence: D002 notes Ultralytics is AGPL-3.0, and whether AGPL code can be distributed through the App Store needs checking. `MODEL_SPEC.md` is also still all TODOs.
+
+### Other
+
+- `README.md` lists accounts and a social feed as non-goals, which no longer matches the plan.
+- `ml/download.py` imports `roboflow` and `dotenv`, which are not in `ml/requirements.txt`.
