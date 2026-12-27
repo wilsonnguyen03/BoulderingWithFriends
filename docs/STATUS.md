@@ -14,11 +14,12 @@ Move BouldR safely towards an App Store release. This session (27 December 2026)
 - Supabase tables and privacy rules with tests in `backend/`, not yet live.
 - ML dataset scripts in `ml/`.
 - `ml/build_registry.py`: one row per image. 11,306 images: pwals 50, korean 7,482, spraywall 3,774. Output goes to `ml/experiments/registry/` (not committed).
+- Linting and tests in `app/`: `npm run lint` (0 errors, 2 warnings left on purpose) and `npm test` (tests cover the logic in `src/data/` only, no screens or storage).
+- Looked into the `npm audit` warnings in `app/`: none can be fixed without a breaking change (details under Known issues).
 
 ## In progress
 
 - Release roadmap (below), waiting for Wilson to approve the order.
-- `app-dev`: npm audit, then linting and a basic test setup.
 
 ## Blocked
 
@@ -35,7 +36,10 @@ The prototype went beyond phase 1.
 - 1,004 photos found only in `spraywall` have no volume labels. A sample of 16 showed volumes unlabelled or labelled as holds; the rest are unchecked.
 - `pwals` has 3 label lines that are boxes, not polygons. The registry reports them and does not count them.
 - There are no blocking or reporting screens. Apple requires both for apps with user posts.
-- `npm audit` in `app/` reports 7 warnings (5 moderate, 2 high), checked 27 December 2026. The high ones come through `react-native-svg`. `npm audit fix --force` would make breaking downgrades, so do not run it.
+- `npm audit` in `app/`, checked 27 December 2026:
+  - App packages (`npm audit --omit=dev`): 7 (5 moderate, 2 high), from `react-native-svg` and `expo`. The vulnerable code was not in the exported iOS or Android bundles. Accepted for now; check again when either package releases. `overrides` are possible but untested and outside the ranges those packages ask for.
+  - With the new lint and test tools: 28 (22 moderate, 6 high). The extra 21 are development tools only. Wilson accepted them on 27 December 2026; check again when Expo or Jest release. Any audit run in CI later should skip development packages.
+  - Do not run `npm audit fix --force`: it makes breaking downgrades.
 - `app/app.json` has no app icon or iOS bundle identifier, and there is no `eas.json`.
 
 ## Decisions needed from Wilson

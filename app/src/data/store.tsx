@@ -155,6 +155,9 @@ function OpenStore({ saved, children }: { saved: Saved; children: ReactNode }) {
       setSaveFailed(true);
     }
   };
+  // Writing to the phone is the external system this effect syncs. The only state it sets is whether
+  // that write worked, which is not known until it has been tried.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(save, [account, setUp, me, following, sharing, currentGymId, gyms, allClimbs]);
 
   const store: Store = {
