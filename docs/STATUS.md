@@ -17,10 +17,11 @@ Move BouldR safely towards an App Store release: release foundations for the app
 - Linting and tests in `app/`: `npm run lint` (0 errors, 2 warnings left on purpose) and `npm test` (tests cover the logic in `src/data/` only, no screens or storage).
 - Looked into the `npm audit` warnings in `app/`: none can be fixed without a breaking change (details under Known issues).
 - 50 `spraywall` photos with no volume labels rendered to `data/audit/spraywall_no_volumes/` (`python ml/audit_no_volumes.py`), for Wilson to view.
+- The registry reports a label file that is not UTF-8 instead of crashing, and `ml/requirements.txt` includes the download packages (`numpy` lowered to 2.3.5 to match the `bouldr` env, approved by Wilson). A new machine also needs the PyTorch `cu130` extra index URL for `torch`, which the file does not say.
 
 ## In progress
 
-- `ml-engineer`, in order: add the two missing requirements and report non-UTF-8 label files; group copies by original filename and report the groups; propose DINOv2 shortlist plus keypoint matching, with a tool for hand-labelling about 200 pairs.
+- `ml-engineer`, in order: group copies by original filename and report the groups; propose DINOv2 shortlist plus keypoint matching, with a tool for hand-labelling about 200 pairs.
 - `app-dev`: roadmap phase 1 (release foundations).
 
 ## Blocked

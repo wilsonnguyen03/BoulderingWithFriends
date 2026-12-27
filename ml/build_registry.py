@@ -76,10 +76,18 @@ def parse_line(line, names):
 
 
 def read_labels(label_path, names):
-    """Count the objects per class in a label file, and the invalid lines."""
+    """Count the objects per class in a label file, and the invalid lines.
+
+    Returns None if the file is not valid UTF-8 text, so it cannot be read.
+    """
+    try:
+        text = label_path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return None
+
     classes = Counter()
     bad_lines = 0
-    for line in label_path.read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         if not line.strip():  # ignore blank lines
             continue
         name = parse_line(line, names)
@@ -121,17 +129,21 @@ def describe_image(source, folder, image_path, names):
     if not label_path.exists():
         problems.append("missing_label")
     else:
-        classes, bad_lines = read_labels(label_path, names)
         row["label_path"] = label_path.as_posix()
-        row["label_sha256"] = sha256_of(label_path)
-        row["holds"] = sum(n for name, n in classes.items() if class_kind(name) == "hold")
-        row["volumes"] = sum(n for name, n in classes.items() if class_kind(name) == "volume")
-        row["raw_classes"] = ";".join(f"{name}:{n}" for name, n in sorted(classes.items()))
-        row["bad_lines"] = bad_lines
-        if not classes and bad_lines == 0:
-            problems.append("empty_label")
-        if bad_lines:
-            problems.append("bad_label_lines")
+        row["label_sha256"] = sha256_of(label_path)  # bytes, so always works
+        counts = read_labels(label_path, names)
+        if counts is None:  # the count columns stay blank: they are unknown
+            problems.append("label_not_utf8")
+        else:
+            classes, bad_lines = counts
+            row["holds"] = sum(n for name, n in classes.items() if class_kind(name) == "hold")
+            row["volumes"] = sum(n for name, n in classes.items() if class_kind(name) == "volume")
+            row["raw_classes"] = ";".join(f"{name}:{n}" for name, n in sorted(classes.items()))
+            row["bad_lines"] = bad_lines
+            if not classes and bad_lines == 0:
+                problems.append("empty_label")
+            if bad_lines:
+                problems.append("bad_label_lines")
 
     row["status"] = ";".join(problems) or "ok"
     return row, problems
