@@ -13,14 +13,16 @@ Move BouldR safely towards an App Store release. This session (27 December 2026)
 - Squeeze app prototype in `app/` (see `app/design-directions.md`).
 - Supabase tables and privacy rules with tests in `backend/`, not yet live.
 - ML dataset scripts in `ml/`.
+- `ml/build_registry.py`: one row per image. 11,306 images: pwals 50, korean 7,482, spraywall 3,774. Output goes to `ml/experiments/registry/` (not committed).
 
 ## In progress
 
 - Release roadmap (below), waiting for Wilson to approve the order.
 - `app-dev`: npm audit, then linting and a basic test setup.
-- `ml-engineer`: `ml/build_registry.py`, then a deduplication proposal (no implementation).
 
 ## Blocked
+
+- Any training split, until the duplicate and label decisions below are made.
 
 ### Known issues
 
@@ -29,6 +31,9 @@ The prototype went beyond phase 1.
 - Auth is fake: nothing is checked or sent.
 - Friends and their climbs are sample data.
 - The app is not connected to Supabase.
+- `korean` and `spraywall` already contain augmented copies. There are 11,306 files but, by original filename, only about 2,175 distinct photos; D003's figure of roughly 10,000 was before deduplication. Not checked by image content, apart from a small sample.
+- 1,004 photos found only in `spraywall` have no volume labels. A sample of 16 showed volumes unlabelled or labelled as holds; the rest are unchecked.
+- `pwals` has 3 label lines that are boxes, not polygons. The registry reports them and does not count them.
 - There are no blocking or reporting screens. Apple requires both for apps with user posts.
 - `npm audit` in `app/` reports 7 warnings (5 moderate, 2 high), checked 27 December 2026. The high ones come through `react-native-svg`. `npm audit fix --force` would make breaking downgrades, so do not run it.
 - `app/app.json` has no app icon or iOS bundle identifier, and there is no `eas.json`.
@@ -37,6 +42,10 @@ The prototype went beyond phase 1.
 
 - Approve or change the order of the release roadmap below.
 - Does the first App Store version include wall scanning (the ML model)? Recommended: no.
+- Deduplication: how to match copies. Filename only; filename plus keypoint matching; or those plus a pretrained embedding shortlist (recommended, needs a DINOv2 weights download).
+- Deduplication: what to train on. One copy per photo (recommended); all copies kept in one group; or all copies in train and one per photo in validation.
+- The `spraywall` photos with no volume labels: keep, leave out of the first baseline (recommended, but it removes almost half the distinct photos), or relabel.
+- Whether to add a decision to `decision.md` recording these findings (text in the session report).
 
 ## Suggestions
 

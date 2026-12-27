@@ -1,0 +1,5 @@
+# Regenerate with: python ml/build_registry.py
+experiments/registry/
+
+# Python bytecode
+__pycache__/
